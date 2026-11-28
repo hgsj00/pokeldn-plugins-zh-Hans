@@ -1,15 +1,15 @@
 {
   "pokeldn": {
-    "version": "0.65.2",
-    "commit": "2bee2a1e0209062f39de8458fbd12b2965391094",
+    "version": "0.69.2",
+    "commit": "9982732d9947fd4cf7cc20bd3bf036eb11e827bc",
     "api": "1.13",
-    "checked": "2026-11-14",
+    "checked": "2026-11-28",
     "english_template": {
       "path": "pokeldn/app/data/strings.en.toml",
-      "sha256": "93a3349a64d609880bd2974c8cb8fced8d4ab1bf2d55c0db649fdd4855c10052",
-      "git_blob": "c1f161d90416c81f2de983bee5d09f1a7e48c978",
-      "bytes": 150354,
-      "strings": 1945
+      "sha256": "5c032b55e7abff6ec7d35336e6bd93e025f0ff7985ba9166ec0bb9286a2a3077",
+      "git_blob": "558527a28ca898efe94c4bd51da609ae3a1e5cd3",
+      "bytes": 140356,
+      "strings": 1931
     }
   },
   "pkhex": {
@@ -29,22 +29,22 @@
   },
   "reference_pack": {
     "repository": "https://github.com/jimmyorz/pokeldn-plugins-zhTW",
-    "commit": "cfb4840cdaeae30a8e27d2f00e226bcc35b18848",
-    "version": "1.1.18",
+    "commit": "50ed6387417644eff1a04190edd9a4d4dbc2d9bc",
+    "version": "1.1.26",
     "locale": "zh-TW"
   },
   "counts": {
-    "strings": 1945,
-    "messages": 1793,
-    "help": 2950,
+    "strings": 1931,
+    "messages": 1856,
+    "help": 2987,
     "terms": 114,
-    "templates": 68
+    "templates": 79
   },
   "package": {
-    "version": "1.0.1",
-    "file": "packages/pokeldn-zh-Hans-1.0.1.pokeplugin",
-    "bytes": 368586,
-    "sha256": "526be83aa0840010bd8c12a0781393b16505b572a10895ec2723d7e24818718e",
+    "version": "1.1.0",
+    "file": "packages/pokeldn-zh-Hans-1.1.0.pokeplugin",
+    "bytes": 368162,
+    "sha256": "1a62219a29f809c83f91b02f6476ecd627e5c04fa3ce92a4491fe2c4c9e7d44f",
     "signature": "KLL4-P37J-BMMU-PGRS"
   }
 }

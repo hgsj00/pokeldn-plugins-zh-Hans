@@ -2,27 +2,27 @@
 
 本文件只记录**实际执行过**的检查。未执行的项写明“未执行”，不沿用旧版本结论。
 
-## 当前状态（2026-11-14）
+## 当前状态（2026-11-28）
 
 | 项目 | 结果 |
 | --- | --- |
-| 阶段 | 1.0.1 已签名，等待 0.65.2 复测 |
-| 语言包版本 | 1.0.1（已签名） |
-| 基准 pokeldn | 0.65.2（`2bee2a1`），Plugins API 1.13 |
+| 阶段 | 1.1.0 已签名，等待 0.69.2 复测 |
+| 语言包版本 | 1.1.0（已签名） |
+| 基准 pokeldn | 0.69.2（`9982732d`，2026-11-28），Plugins API 1.13 |
 | 本地实测客户端 | 0.63.1（Windows），接受 API 1.13 |
-| 英文模板 | 1,945 条；SHA-256 `93a3349a…0052` |
-| 参考包 | zhTW 1.1.18（`cfb4840`） |
+| 英文模板 | 1,931 条；SHA-256 `5c032b55…3077` |
+| 参考包 | zhTW 1.1.26（`50ed638`），仅用于新消息清单对照 |
 
 ## 翻译完成度
 
 | 资源 | 条目 | 状态 |
 | --- | --- | --- |
-| `strings.toml` | 1,945 | 1,944 条 `reviewed` + 1 条有意留空（复数后缀 `s`） |
-| `messages.toml` | 1,773 | 1,772 `reviewed` + 1 条空值 |
-| `templates.toml` | 68 | 68 `reviewed` |
+| `strings.toml` | 1,931 | 1,847 条 `reviewed` + 83 条 `translated` + 1 条有意留空（复数后缀 `s`） |
+| `messages.toml` | 1,856 | 1,792 `reviewed` + 63 `translated` + 1 条空值 |
+| `templates.toml` | 79 | 68 `reviewed` + 11 `translated` |
 | `terms.toml` | 114 | 114 `reviewed` |
-| `help.toml` | 2,950 | 2,234 `translated` + 716 `reviewed` |
-| `docs/`（应用内文档） | 15 页 | 核心手册已译；其余 34 页按页回退英文 |
+| `help.toml` | 2,987 | 2,287 `translated` + 700 `reviewed` |
+| `docs/`（应用内文档） | 15 页 | 核心手册已译；其余 32 页按页回退英文 |
 
 - 与英文完全相同的条目 37 条：游戏简称、`HP`/`BP`/`GTS`/`ID`、日期格式 `%d %b %Y`、
   `Lv.`、纯占位符、`sudo` 命令、Showdown 样例、`Discord`/`GitHub`——均为有意保留。
@@ -46,7 +46,10 @@
 | 2026-11-14 | 加载器读取（`pokeldn.plugins._read_folder`） | id/locale/api 正确；2,950 help；`compatibility=ok` |
 | 2026-11-14 | `plugins.discover()` + `i18n.select()` | 语言列表出现「简体中文」；`locale()=zh-Hans` |
 | 2026-11-14 | PKHeX helper `display_language=zh-Hans` | 妙蛙种子、喷火龙、杰尼龟、阿柏蛇… 官方简中 |
-| 2026-11-15 | 打包（已签名 1.0.1） | 24 文件（23 + `plugin.sig`），368,586 字节；SHA-256 `526be83a…718e`；指纹 `KLL4-P37J-BMMU-PGRS` |
+| 2026-11-28 | 上游同步 0.65.2 → 0.69.2 | strings +36 / -50 / ~47；help +43 / -6 / ~24；messages +63；templates +11 |
+| 2026-11-28 | `tools/validate_pack.py` / `check_upstream.py` | 缺失 0、未知 0、占位符差异 0；strings 1,931/1,931、help 2,987/2,987 |
+| 2026-11-28 | `scripts/check_language_pack.py`（0.69.2 工作树，Python 3.13.9） | missing strings 0、unknown strings 0、placeholders differ 0；missing help 0、unknown help 0 |
+| 2026-11-28 | 打包（已签名 1.1.0） | 24 文件（23 + `plugin.sig`），368,162 字节；SHA-256 `1a62219a…d44f`；指纹 `KLL4-P37J-BMMU-PGRS` |
 | 2026-11-14 | 已安装 0.63.1 + 隔离 `POKELDN_DATA` 启动 | 界面完整简体中文；截图见下 |
 
 ![简体中文界面](images/zh-hans-main.png)
@@ -82,10 +85,10 @@
 
 | 项目 | 原因 | 计划 |
 | --- | --- | --- |
-| `scripts/check_language_pack.py`（官方） | 本机无 Python 3.13 与依赖，PyPI 被阻断 | 在装有 pokeldn 依赖的环境偶尔执行；CI 改用提交的英文/help 快照 |
+| `scripts/check_language_pack.py`（官方） | 已在 0.69.2 干净工作树 + Python 3.13.9 + 依赖替身上执行，缺失 0、未知 0、占位符差异 0 | 有完整 pokeldn 环境时再跑一次真实依赖 |
 | 设置页语言下拉的视觉确认 | 系统禁止模拟输入，无法点击 | 手动检查一次 |
 | `.pokeplugin` 安装向导、风险页、签名 | 私钥未定 | 发布前执行 |
-| 0.65.2 客户端复测 | 本机只有 0.63.1 | 发版前复测 |
+| 0.69.2 客户端复测 | 尚未在 0.69.2 实机运行 | 发版后复测 |
 
 ## 发布前必须补全
 

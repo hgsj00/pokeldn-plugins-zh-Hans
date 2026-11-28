@@ -5,7 +5,7 @@
 一个只含数据、可签名、可经 Sources 安装的 `.pokeplugin`。
 
 - 本仓库 ID：`community-zh-hans`，locale：`zh-Hans`
-- 当前基准：pokeldn **0.65.2**（commit `2bee2a1`），Plugins API **1.13**
+- 当前基准：pokeldn **0.69.2**（commit `9982732d`，2026-11-28），Plugins API **1.13**
 - 翻译术语基准：PKHeX `zh-Hans` 资源（commit `c758bac`）
 
 ---
@@ -38,9 +38,9 @@
 
 | 仓库 | 本地路径 | 版本 / commit | 用途 |
 | --- | --- | --- | --- |
-| `Decryptu/pokeldn` | `repos/pokeldn` | 0.65.2，`2bee2a1`，2026-11-14 | 目标程序、字符串模板、校验脚本 |
+| `Decryptu/pokeldn` | `repos/pokeldn` | 0.69.2，`9982732d`，2026-11-28 | 目标程序、字符串模板、校验脚本 |
 | `kwsch/PKHeX` | `repos/PKHeX` | `c758bac`，2026-11-13 | 简体中文术语与名称库 |
-| `jimmyorz/pokeldn-plugins-zhTW` | `repos/pokeldn-plugins-zhTW` | 1.1.18，`cfb4840`，2026-11-14 | 结构参考 + 语义参考（繁中） |
+| `jimmyorz/pokeldn-plugins-zhTW` | `repos/pokeldn-plugins-zhTW` | 1.1.26，`50ed638`，2026-11-27 | 结构参考；仅新消息清单对照 |
 | `BYVoid/OpenCC` | `repos/OpenCC` | `fae2a0a` | 繁→简转换词典（仅辅助，不入包） |
 
 ---
@@ -54,7 +54,7 @@
 ```toml
 id = "community-zh-hans"
 name = "简体中文"
-version = "1.0.1"
+version = "1.1.0"
 api = "1.13"
 author = "…"
 description = "简体中文语言包，术语对齐 PKHeX 简体中文。"
@@ -122,15 +122,15 @@ ROM 写入进度标题、`[done]`、文件名/路径/银行摘要/GTS 原始数�
 
 ## 4. 工作量盘点
 
-### 4.1 需翻译的条目（以 0.65.2 英文模板为准）
+### 4.1 需翻译的条目（以 0.69.2 英文模板为准）
 
 | 资源 | 条目 | 英文规模 | 说明 |
 | --- | --- | --- | --- |
-| `strings.toml` | **1,945** | 65,977 字符 | 含 348 条带占位符；35 条按上游惯例保留英文 |
-| `messages.toml` | **1,773** | 约 3.1 万字符 | 键是英文原文，覆盖模块消息/配信/错误 |
-| `help.toml` | **2,950 / 2,950** | 约 20 万字符 | 46 个工具的全部选项说明（含预览与诊断项） |
+| `strings.toml` | **1,931** | 65,977 字符 | 含 348 条带占位符；35 条按上游惯例保留英文 |
+| `messages.toml` | **1,856** | 约 3.1 万字符 | 键是英文原文，覆盖模块消息/配信/错误 |
+| `help.toml` | **2,987 / 2,987** | 约 20 万字符 | 46 个工具的全部选项说明（含预览与诊断项） |
 | `terms.toml` | **114** | 444 字符 | 术语级替换（词边界） |
-| `templates.toml` | **68** | 1,787 字符 | 带具名字段的动态消息 |
+| `templates.toml` | **79** | 1,787 字符 | 带具名字段的动态消息 |
 
 繁中包 1.1.18 对 0.65.2 的键覆盖是 **1,945/1,945，缺失 0、多余 0、占位符差异 0**，
 可作为完整性参照。
@@ -251,11 +251,11 @@ pokeldn-plugins-zh-Hans/
 ├─ pokeldn-source.json           # Sources 清单（发版时生成）
 ├─ language-pack/
 │  ├─ plugin.toml                # 元数据（id/locale/api/资源名/字体）
-│  ├─ strings.toml               # 1,945 条界面键值【核心】
-│  ├─ messages.toml              # 1,773 条原文对照
-│  ├─ templates.toml             # 68 条动态模板
+│  ├─ strings.toml               # 1,931 条界面键值【核心】
+│  ├─ messages.toml              # 1,856 条原文对照
+│  ├─ templates.toml             # 79 条动态模板
 │  ├─ terms.toml                 # 114 条术语
-│  ├─ help.toml                  # 2,950 条工具选项说明
+│  ├─ help.toml                  # 2,987 条工具选项说明
 │  └─ icon.png                   # 96×96
 ├─ reference/
 │  ├─ strings.en.toml            # 英文基准快照（SHA-256 入 upstream.json）
@@ -263,7 +263,7 @@ pokeldn-plugins-zh-Hans/
 ├─ packages/                     # 已签名 .pokeplugin
 ├─ translation-kit/              # 交给专用工具的工作包（JSONL + 契约）
 │  ├─ README.md                  # 字段、状态机、回写契约
-│  ├─ strings.jsonl              # 1,945 条主字符串
+│  ├─ strings.jsonl              # 1,981 条主字符串（含 50 条已移除）
 │  ├─ messages.jsonl / help.jsonl / terms.jsonl / templates.jsonl
 │  └─ proper-nouns.json          # 专有名词的 PKHeX 来源与规则
 ├─ docs/
@@ -293,7 +293,7 @@ pokeldn-plugins-zh-Hans/
 - 输入：三个仓库 + OpenCC
 - 动作：浅克隆、锁定 commit、盘点键数、验证工具链
 - 产出：`repos/`、`work/inventory.json`、本文件
-- 验收：仓库 HEAD 与版本号记录在案；英中键数一致（1,945）
+- 验收：仓库 HEAD 与版本号记录在案；英中键数一致（1,931）
 
 ### 阶段 1：脚手架
 
@@ -309,7 +309,7 @@ pokeldn-plugins-zh-Hans/
 4. 每批完成后跑 `tools/validate_pack.py`（键覆盖/占位符）。
 
 - 产出：`language-pack/strings.toml`
-- 验收 ★：1,945 键齐全；缺失 0 / 多余 0 / 占位符差异 0；无残留繁体字；35 条保留英文项与
+- 验收 ★：1,931 键齐全；缺失 0 / 多余 0 / 占位符差异 0；无残留繁体字；35 条保留英文项与
   繁中包一致（或不冲突）
 
 ### 阶段 3：补充资源
@@ -345,13 +345,13 @@ python repos/pokeldn/scripts/extract_strings.py --check
 
 > 首次本地实测（2026-11-14）已完成：用已安装的 pokeldn 0.63.1 + 隔离 `POKELDN_DATA`
 > 启动预览包，界面完整显示简体中文；截图与缺陷记录见 `docs/validation.md`。
-> 尚未做 `.pokeplugin` 安装向导、签名包与 0.65.2 复测。
+> 尚未做 `.pokeplugin` 安装向导、签名包与 0.69.2 复测。
 
 ### 阶段 6：打包与签名
 
 ```bash
 python repos/pokeldn/scripts/pack_plugin.py language-pack \
-  -o packages/pokeldn-zh-Hans-1.0.1.pokeplugin --key <私钥>.pem
+  -o packages/pokeldn-zh-Hans-1.1.0.pokeplugin --key <私钥>.pem
 ```
 
 - 验收 ★：9 个文件；签名可验证；包内无 README/docs/私钥；记录指纹与 SHA-256
@@ -428,7 +428,7 @@ $env:POKELDN_DATA = "$PWD\work\verify-data"
 | --- | --- | --- |
 | 0 | 准备与盘点 | 0.5（已完成） |
 | 1 | 脚手架与工具 | 0.5 |
-| 2 | 主字符串 1,945 条 | 3.0 |
+| 2 | 主字符串 1,931 条 | 3.0 |
 | 3 | messages/help/terms/templates | 3.5 |
 | 4 | 图标与文档 | 0.5 |
 | 5 | 校验与冒烟 | 1.0 |
@@ -456,7 +456,7 @@ $env:POKELDN_DATA = "$PWD\work\verify-data"
 
 | 文件 | 用途 |
 | --- | --- |
-| `strings.jsonl` | 1,945 条：`key` / `en` / `zh_TW` / `seed` / `zh_Hans`（待填）/ `placeholders` / `batch` / `status` |
+| `strings.jsonl` | 1,981 条（含 50 条已移除）：`key` / `en` / `zh_TW` / `seed` / `zh_Hans`（待填）/ `placeholders` / `batch` / `status` |
 | `messages.jsonl`、`help.jsonl`、`terms.jsonl`、`templates.jsonl` | 补充资源，同样保留英文与繁中参考 |
 | `proper-nouns.json` | 各专有名词类别的 PKHeX 源文件、运行时机制、禁止复制的规则 |
 | `README.md` | 字段说明、状态机（`translated/reviewed/approved/empty/skip`）与回写契约 |
@@ -479,10 +479,10 @@ python tools/validate_pack.py language-pack --reference reference/strings.en.tom
 
 | 资源 | 条目 | 状态 |
 | --- | --- | --- |
-| strings | 1,945 | 1,944 reviewed + 1 empty |
-| messages | 1,773 | 1,772 reviewed + 1 empty |
-| templates / terms | 68 / 114 | 全部 reviewed |
-| help | 2,950 | 2,234 translated + 716 reviewed |
+| strings | 1,931 | 1,847 reviewed + 83 translated + 1 empty |
+| messages | 1,856 | 1,792 reviewed + 63 translated + 1 empty |
+| templates / terms | 79 / 114 | 68 条 + 11 translated / 全部 reviewed |
+| help | 2,987 | 2,287 translated + 700 reviewed |
 
 ## 14. 上游更新（每次 pokeldn 发版）
 
