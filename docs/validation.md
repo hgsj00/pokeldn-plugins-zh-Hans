@@ -2,29 +2,29 @@
 
 本文件只记录**实际执行过**的检查。未执行的项写明“未执行”，不沿用旧版本结论。
 
-## 当前状态（2026-11-28）
+## 当前状态（2026-12-19）
 
 | 项目 | 结果 |
 | --- | --- |
-| 阶段 | 1.1.0 已签名，等待 0.69.2 复测 |
-| 语言包版本 | 1.1.0（已签名） |
-| 基准 pokeldn | 0.69.2（`9982732d`，2026-11-28），Plugins API 1.13 |
+| 阶段 | 1.2.0 已签名，对齐 pokeldn 0.71.1 |
+| 语言包版本 | 1.2.0（已签名） |
+| 基准 pokeldn | 0.71.1（`29e090f2`，2026-12-16），Plugins API 1.14 |
 | 本地实测客户端 | 0.63.1（Windows），接受 API 1.13 |
-| 英文模板 | 1,931 条；SHA-256 `5c032b55…3077` |
-| 参考包 | zhTW 1.1.26（`50ed638`），仅用于新消息清单对照 |
+| 英文模板 | 2,062 条；SHA-256 `0507ba1b…f170` |
+| 参考包 | zhTW 1.1.32（`c1f8f92`），API 1.14 |
 
 ## 翻译完成度
 
 | 资源 | 条目 | 状态 |
 | --- | --- | --- |
-| `strings.toml` | 1,931 | 1,847 条 `reviewed` + 83 条 `translated` + 1 条有意留空（复数后缀 `s`） |
-| `messages.toml` | 1,856 | 1,792 `reviewed` + 63 `translated` + 1 条空值 |
-| `templates.toml` | 79 | 68 `reviewed` + 11 `translated` |
-| `terms.toml` | 114 | 114 `reviewed` |
-| `help.toml` | 2,987 | 2,287 `translated` + 700 `reviewed` |
-| `docs/`（应用内文档） | 15 页 | 核心手册已译；其余 32 页按页回退英文 |
+| `strings.toml` | 2,062 | 1,983 条 `reviewed` + 78 条 `translated` + 1 条有意留空（复数后缀 `s`） |
+| `messages.toml` | 1,868 | 1,804 `reviewed` + 63 `translated` + 1 条空值 |
+| `templates.toml` | 80 | 69 `reviewed` + 11 `translated` |
+| `terms.toml` | 115 | 115 `reviewed` |
+| `help.toml` | 2,989 | 2,255 `translated` + 734 `reviewed` |
+| `docs/`（应用内文档） | 16 页 | 核心手册已译；其余 32 页按页回退英文 |
 
-- 与英文完全相同的条目 37 条：游戏简称、`HP`/`BP`/`GTS`/`ID`、日期格式 `%d %b %Y`、
+- 与英文完全相同的条目 41 条：游戏简称、`HP`/`BP`/`GTS`/`ID`、日期格式 `%d %b %Y`、
   `Lv.`、纯占位符、`sudo` 命令、Showdown 样例、`Discord`/`GitHub`——均为有意保留。
 - 占位符差异 **0**；残留繁体字 **0**；缺失键 **0**；工作包未知键 **0**。
 
@@ -50,6 +50,9 @@
 | 2026-11-28 | `tools/validate_pack.py` / `check_upstream.py` | 缺失 0、未知 0、占位符差异 0；strings 1,931/1,931、help 2,987/2,987 |
 | 2026-11-28 | `scripts/check_language_pack.py`（0.69.2 工作树，Python 3.13.9） | missing strings 0、unknown strings 0、placeholders differ 0；missing help 0、unknown help 0 |
 | 2026-11-28 | 打包（已签名 1.1.0） | 24 文件（23 + `plugin.sig`），368,162 字节；SHA-256 `1a62219a…d44f`；指纹 `KLL4-P37J-BMMU-PGRS` |
+| 2026-12-19 | 上游同步 0.69.2 → 0.71.1 | strings +140 / -9 / ~1；help +2 / -6 / ~32；messages +11；templates +1；terms +1；文档重译 12 页 + 新增 AI 助手 + guide |
+| 2026-12-19 | `validate_pack.py` / `check_upstream.py` / `check_docs.py` | strings 2,062/2,062、help 2,989/2,989；占位符差异 0；文档 16 页结构 0 差异 |
+| 2026-12-19 | 打包（已签名 1.2.0，0.71.1 打包脚本） | 25 文件，354,841 字节；SHA-256 `e9d9cf41…c8f`；指纹不变 |
 | 2026-11-14 | 已安装 0.63.1 + 隔离 `POKELDN_DATA` 启动 | 界面完整简体中文；截图见下 |
 
 ![简体中文界面](images/zh-hans-main.png)

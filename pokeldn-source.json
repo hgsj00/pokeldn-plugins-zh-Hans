@@ -6,13 +6,13 @@
     {
       "id": "community-zh-hans",
       "name": "简体中文语言包",
-      "version": "1.1.0",
-      "api": "1.13",
+      "version": "1.2.0",
+      "api": "1.14",
       "description": "pokeldn 简体中文语言包，术语对齐宝可梦官方简中与 PKHeX 简体中文。",
       "author": "DeepSeek",
-      "download": "https://raw.githubusercontent.com/hgsj00/pokeldn-plugins-zh-Hans/main/packages/pokeldn-zh-Hans-1.1.0.pokeplugin",
-      "sha256": "1a62219a29f809c83f91b02f6476ecd627e5c04fa3ce92a4491fe2c4c9e7d44f",
-      "size": 368162,
+      "download": "https://raw.githubusercontent.com/hgsj00/pokeldn-plugins-zh-Hans/main/packages/pokeldn-zh-Hans-1.2.0.pokeplugin",
+      "sha256": "e9d9cf4124c486adbd4702f5f726631d47178943f3eae999fa25716b65968c8f",
+      "size": 354841,
       "homepage": "https://github.com/hgsj00/pokeldn-plugins-zh-Hans",
       "icon": "https://raw.githubusercontent.com/hgsj00/pokeldn-plugins-zh-Hans/main/language-pack/icon.png"
     }

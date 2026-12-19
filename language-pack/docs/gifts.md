@@ -7,42 +7,11 @@ title: 神秘礼物文件
 
 ## 电脑版 App
 
-同一个构建器同时服务于两款游戏（`pokeldn/app/gift_builder.py`；表单位于 `pokeldn/frlg/gift/builder.py`、`pokeldn/swsh/gift_builder.py`）。
-
-| 模式 | 发送内容 |
-|---|---|
-| 使用预设 | 内置的礼物；FRLG 的神秘卡片、神秘新闻与主机代码以标志参数传给启动器 |
-| 官方活动 | 真实的《剑／盾》活动卡片（[官方活动卡片](swsh_gift.md#official-event-cards)），像自建礼物一样编译 |
-| 自行创建 | 表单内容，在按下“开始”时编译为 `session/gifts/<tool>.pokegift`，并以 `--gift-file` 传入 |
-| 打开文件 | 他人分享的 `.pokegift`，或《剑／盾》的 `.wc8` |
-
-FRLG 的游戏强化是常驻钩子（[`install-resident`](frlg_rom.md#install-resident)），以一条链的形式运行（[多个钩子同时使用](frlg_rom.md#several-hooks-at-once)），大小在 1024 字节以内；各项设置会变成 `--resident-param` 标志参数。
-
-| 强化 | 设置 | 参数 |
-|---|---|---|
-| 加速游戏（`turbo-lite`） | 速度 x1 至 x4；大地图、对战或两者；始终开启，或在按住 R、B 或 Select 时开启；文字更快 | `field` 与 `battle` = 速度 - 1，x3 起为 `budget=228`，`hold`，`extra=4` |
-| 穿墙 | R、B 或 Select | `hold` |
-| 异色倒计时 | 减速按键；慢 x2、x4 或 x8 | `slow`，`slow_frames` 取 1、3 或 7 |
-| 异色传说的宝可梦（`shiny-press`） | 超梦；急冻鸟、闪电鸟或火焰鸟 | `offset` 取 1 或 2 |
-| 关闭野生宝可梦遭遇、在画面上显示队首宝可梦的个体值、宝可梦跟随 | 无 | |
-
-不提供 L：只有 R 键的帮助系统开关带有钩子可以挂起的标志。稍后保存强化会把该组强化写入 `filler_B20`（`save-write --resident`）并安装；超过 876 字节的一组，以及跟随功能，始终通过存档完成。妈妈恢复强化会让与妈妈的对话在任何一次开机后安装已保存的那一组。再次发送强化会替换正在运行的那一组。
+在游戏的神秘礼物页面使用**使用预设**、**官方活动**、**自行创建**或**打开文件**。《火红／叶绿》工具还提供游戏强化。发送新的一组会替换正在运行的一组。
 
 读取存档会提供训练家 ID（TID）与里 ID（SID）、训练家详情与游戏时间，以及最后一次保存的同行宝可梦的性格、个体值与努力值，且不会更动存档（[读取存档](frlg_rom.md#reading-the-save)）。
 
 `.wc3` 与 `.wc8` 文件按二进制读取，即使它们以 `{` 开头。当表单能够表达某个预设时，自定义会把它复制到表单中：所有《剑／盾》预设，以及仅由无条件表单步骤构成的 FRLG 卡片。
-
-FRLG 表单可构建神秘卡片、神秘新闻或主机代码。
-
-| 部分 | 内容 |
-|---|---|
-| 卡片 | 标题、副标题、四行文本、图标种类、卡片 ID 1000 至 1019、可再次领取、可分享 |
-| 由谁交付 | 任意宝可梦中心的配送员、玩家家中的妈妈，或真新镇南部的男子 |
-| 步骤 | 宝可梦（种类、等级、携带道具、四个招式）、道具与数量、蛋、野生宝可梦对战、讯息 |
-| 新闻 | 标题、最多十行、新闻 ID |
-| 主机代码 | ARM 源码或预构建的 `.bin`、为其构建的卡带、预期应答、回传的字节 |
-
-每个步骤都是独立的交付阶段：同行宝可梦或包包已满时便停在该步骤，重试会给出剩余内容。另一位人物通过 `initramscript` 绑定持有这些步骤，这会隐藏卡片，并在被替换前每次都给出这些步骤。种类使用内部编号（`pokeldn/frlg/save/species_names.py`）。
 
 主机代码需要 `arm-none-eabi-as`（位于 PATH、Homebrew 或 Arm 的 Windows 文件夹），或预构建的 `.bin`：
 
@@ -55,7 +24,7 @@ FRLG 表单可构建神秘卡片、神秘新闻或主机代码。
 
 离线检查会在模拟主机上运行代码（`pokeldn/frlg/rom/custom_code.py`），开始与保存也会如此，遇到出错或始终不返回 1 的代码会予以拒绝。
 
-《剑／盾》表单可构建一只宝可梦（超极巨化可选）、一颗蛋、最多六个道具、服装（[服装](swsh_gift.md#clothing)，每种性别六件）、对战点数或金钱，并按照[零售版《剑》领取的记录](swsh_gift.md#a-card-delivered-to-a-retail-console)的形式排布。
+《剑／盾》表单可构建一只宝可梦（极巨化可选）、一颗蛋、最多六个道具、服装（[服装](swsh_gift.md#clothing)，每种性别六件）、对战点数或金钱，并按照[零售版《剑》领取的记录](swsh_gift.md#a-card-delivered-to-a-retail-console)的形式排布。
 
 保存礼物文件会写入一个包含所有卡带变体的 `.pokegift`，无需开发板或密钥。主机的游戏代码会挑选变体；文件中没有的卡带会在发送前被拒绝。
 
@@ -112,7 +81,7 @@ _start:
 
 转换器可导入 WC8、FRLG `.wc3` 以及 `pokemon-gen3-mysterygift-tool` 的卡片与脚本配对；`.wc3` 与 `.wc8` 也可以直接打开。
 
-不含绝对地址的 FRLG 脚本（仅有相对于 `setvaddress` 的 `vgoto`／`vmessage` [scrcmd.c:171]，道具通过 `callstd`）适用于其布局下的所有卡带。含有 `goto`、`call`、`message`、`callnative` 或其他绝对指针的脚本需要 `--build`，直接打开时会被拒绝。
+不含绝对地址的 FRLG 脚本（仅有 `vgoto`／`vmessage` 相对于 `setvaddress` [scrcmd.c:171]，道具通过 `callstd`）适用于其布局下的所有卡带。含有 `goto`、`call`、`message`、`callnative` 或其他绝对指针的脚本需要 `--build`，直接打开时会被拒绝。
 
 ```bash
 ./.venv/bin/python -m pokeldn.gifts import --game swsh --record event.wc8 -o event.pokegift
@@ -142,30 +111,4 @@ _start:
 
 ## 版本 2
 
-该文件为 UTF-8 JSON，包含五个必需字段：
-
-| 字段 | 值 |
-| --- | --- |
-| `format` | `pokeldn.gift` |
-| `version` | 整数 `2` |
-| `game` | `frlg` 或 `swsh` |
-| `name` | 非空的显示名称，最多 180 个字符 |
-| `variants` | 将目标代码映射到原生数据与选项的对象 |
-
-每个变体都有 `data` 与 `options` 对象。`data` 中的每个组件都有 `hex`（以十六进制编码的原生字节）与 `sha256`（其小写 SHA-256 摘要）。导出时会排序字段。
-
-| 游戏 | 变体键 | 数据组件 | 选项 |
-| --- | --- | --- | --- |
-| FRLG 礼物 | 支持的卡带代码 | `card`、`ram_script`、`stamp`、`activation_script`、`install_activation_script`、`trainer`、`news`、`mevent` | `questionnaire`、`denied_message` |
-| FRLG 主机代码 | 支持的卡带代码 | `buffer_code`、`buffer_lead_1`.. | 见下方的回应设置 |
-| 《剑／盾》 | `swsh` | `wc8` | 无 |
-
-FRLG 卡片变体共享标志 ID 与礼物类型；新闻与主机代码单独存在。主机代码变体有一个 `buffer_code`，以及最多八个在它之前运行的 `buffer_lead_N`，编号不得有空缺。回应设置：`buffer_expect`（u32 或 `trainer-id`）、`buffer_dump_size`（1 至 1024）、`buffer_dump_blocks`（最多 32）、`buffer_dump_address`、`buffer_dump_addresses`（每个块一个）、`buffer_decode`。
-
-读取器接受版本 1 文件（卡片、新闻、WC8）；导出的文件为版本 2，新增了主机代码。版本 1 的读取器会拒绝版本 2 文件。
-
-读取器会拒绝未知的版本、字段与代码、重复字段、错误的哈希、超过 256 KiB 的文件、错误的原生大小以及错误的组合；FRLG 还会检查卡片字段、训练家校验和与神秘事件终止。哈希只能发现损坏，不做任何身份验证。
-
-## 实现
-
-`pokeldn.gifts` 负责信封、校验分发、读取器、写入器与转换器。各游戏专用的编解码器位于 `pokeldn.frlg.gift.file` 与 `pokeldn.swsh.gift_file`。FRLG 适配器构建 `MysteryGiftDistribution`，并包含其卡带选择与拒绝路径；《剑／盾》适配器则为 WC8 广播构建器提供输入。
+使用 `python -m pokeldn.gifts inspect FILE` 查看各个变体，使用 `python -m pokeldn.gifts export --help` 查看原生导出选项。[编解码器](https://github.com/Decryptu/pokeldn/blob/main/pokeldn/gifts.py)会校验包。读取器仍然接受版本 1。版本 2 增加了 FRLG 主机代码。组件哈希只能检测损坏。

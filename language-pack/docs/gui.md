@@ -3,15 +3,15 @@ title: 桌面版构建
 ---
 # 桌面版构建
 
-桌面版 App 是 pokeldn 在 macOS、Windows 与 Linux 上的界面。发行版内置 PKHeX 与适用于 ESP32、ESP32-S3、ESP32-C3 和 ESP32-C6 的无线通信固件；`prod.keys` 需由用户自行提供。
+桌面版 App 是 pokeldn 在 macOS、Windows 与 Linux 上的界面。发行版内置 PKHeX 与适用于 ESP32、ESP32-S2、ESP32-S3、ESP32-C3 和 ESP32-C6 的无线通信固件。`prod.keys` 需由用户自行提供。
 
 1. “设置”：选择 `prod.keys`。
-2. “开发板”页面：选择 USB 开发板并安装无线通信固件。安装时会选用该芯片的内置镜像；从文件选择的镜像会先与芯片核对。S3、C3 与 C6 通过原生 USB Serial/JTAG 连接；S2 芯片会被拒绝。
-3. 选择游戏与工具，准备好宝可梦或文件，按主机的操作步骤执行，然后按下“开始”。接收到的宝可梦会存入“设置”里选定的文件夹，可用“输出”旁的按钮打开。
+2. “开发板”页面：选择 USB 开发板并安装无线通信固件。安装时会选用该芯片的内置镜像；从文件选择的镜像会先与芯片核对。S3、C3 与 C6 通过原生 USB Serial/JTAG 连接，S2 通过原生 USB CDC 连接。
+3. 选择游戏与工具，准备好宝可梦或文件，按主机的操作步骤执行，然后按“开始”。接收到的宝可梦会存入“设置”中选定的文件夹，可用“输出”旁的按钮打开。
 
-每个交换工具中“用于交换的宝可梦”都可以留空：此时按下“开始”会让 PKHeX 为该游戏随机创建一个合法宝可梦，初训家为你的训练家（`command.prepare`），每次运行都会重新创建。
+每个交换工具中用于提供的宝可梦都可以留空：按下“开始”后，PKHeX 会为该游戏随机构建一只合法宝可梦，其初训家是你，对应 `command.prepare`；每次运行都会重新构建。
 
-神秘礼物类工具共用同一个构建器（预设、自行创建、`.pokegift`，以及《剑／盾》的 `.wc8`）。没有开发板时，保存礼物文件的导出格式为 `.pokegift`、`.wc3` 或 `.wc8`（[神秘礼物文件](gifts.md#desktop-app)）。
+神秘礼物类工具共用同一个构建器（预设、自行构建、`.pokegift`，《剑／盾》还支持 `.wc8`）。没有开发板时，可将礼物文件导出为 `.pokegift`、`.wc3` 或 `.wc8`（[神秘礼物文件](gifts.md#desktop-app)）。
 
 ## 首次启动
 
@@ -20,10 +20,10 @@ macOS 保留系统自带的窗口按钮；Windows 与 Linux 则在 App 标题栏
 | 系统 | 步骤 |
 |---|---|
 | macOS | 未签名：先打开一次，关闭警告，再到“系统设置”→“隐私与安全性”→“仍要打开” |
-| Windows | 解压 zip 并运行 `pokeldn.exe`，`_internal` 需与其同目录；SmartScreen：选择“更多信息”→“仍要运行”。没有 COM 端口：[Windows USB 驱动](#windows-usb-drivers) |
+| Windows | 解压 zip 并运行 `pokeldn.exe`，`_internal` 需与其同目录；SmartScreen：选择“更多信息”→“仍要运行”。若出现点名某个 DLL 的“Bad Image”，状态为 `0xc0e90002`：Smart App Control 拒绝该构建中未签名的文件；该控制是全有或全无的，因此请到“Windows 安全中心”→“应用和浏览器控制”→“智能应用控制”，将其关闭。没有 COM 端口：[Windows USB 驱动](#windows-usb-drivers) |
 | Linux | 需要 GTK 3 与 libsecret；执行 `sudo usermod -aG dialout $USER`（Arch 上为 `uucp`），然后重新登录。参见 [Linux 串口](#linux-serial-ports) |
 
-没有可用的 `prod.keys` 时，App 会打开一个请求选择密钥的欢迎页面；按 Esc 或选择“稍后”即可关闭。在电脑上选好密钥后，第二步会监视 USB 端口，并提示开发板还需要做什么：接入开发板、从“开发板”页面安装固件，或无需任何操作。手机端则在各自的页面中完成开发板设置。
+没有可用的 `prod.keys` 时，App 会打开一个请求提供密钥的欢迎页面；按 Esc 或选择“稍后”即可关闭。在一台电脑上选好密钥后，第二步会监视 USB 端口，并提示开发板需要做什么：接入开发板、从“开发板”页面安装固件，或无需任何操作。手机端则在各自的页面中完成开发板设置。
 
 密钥文件可用，指的是它包含无线通信密钥派生所读取的每一项（`ldn.KEYS_NEEDED`）：`aes_kek_generation_source`、`aes_key_generation_source`、`master_key_00`（LDN 协议 1）与 `master_key_12`（协议 3）。缺少的项会在“设置”、“游戏”页面的检查清单以及“开始”处指明。`ldn.load_keys` 会跳过不是 16 或 32 字节密钥的行，例如注释。
 
@@ -74,7 +74,7 @@ macOS 保留系统自带的窗口按钮；Windows 与 Linux 则在 App 标题栏
 
 | 选项 | 按钮 | 显示于 |
 |---|---|---|
-| pokeldn | 创建（你的主机加入）、加入（你的主机创建） | 通过开发板或局域网的交换、团体战、极巨大冒险 |
+| pokeldn | 主机端（你的主机加入）、加入（你的主机创建） | 通过开发板或局域网的交换、团体战、极巨大冒险 |
 | 连接 | 开发板、Wi-Fi（不需开发板）、在线 | 交换；Wi-Fi 仅限《剑／盾》 |
 | 模式 | 蓝乐活任务、野生宝可梦 | 集友圈 |
 
@@ -93,26 +93,40 @@ macOS 保留系统自带的窗口按钮；Windows 与 Linux 则在 App 标题栏
 | 火红、叶绿 | TID，0 到 65535 | SID，0 到 65535 | `SID << 16 \| TID` |
 | Let's Go、剑／盾、晶灿钻石／明亮珍珠、传说 阿尔宙斯、朱／紫、传说 Z-A | id mod 10^6 | id div 10^6，0 到 4294 | `secret * 10^6 + ID` |
 
-`Settings.ids` 会按游戏进行换算。每个连接主机的工具都会把这个训练家作为其玩家呈现（`tests/test_gui_catalog.py`）。《火红／叶绿》的名称会被截到第三代游戏的 7 个字符；无法编码的名称会变为 `POKELDN`（`Settings.name`）。《传说 Z-A》只有在性别、ID 与名称都一致时，才会把接收到的宝可梦视为玩家自己的（[接收记录](za.md#what-the-trade-writes-into-a-received-record)）；《传说 阿尔宙斯》的记录会带上性别（[记录](pla.md#the-games-reader-and-the-pre-handler-phase)）。
-
-宝可梦文件会保留其原有的初训家，除非交换请求卡片中的“设我为它的初训家”开关已打开：此时 PKHeX 的 `check` 会带上 `trainer` 字段，写入这个训练家的名称、ID 与性别（`Retrain`）。异色与否由 PID 与这些 ID 共同决定。从第七世代起，会调整 PID 的高半部分，以保持方块异色、星星异色或普通闪光；若遭遇决定了 PID（第三世代的性格、特性与性别，《剑／盾》的地图上遭遇或团体战种子），则 PID 保持不变，卡片会说明闪光有所变化。只能与自身初训家一同合法的宝可梦（例如初训家固定的活动宝可梦）会被拒绝，并给出 PKHeX 的原因。
+`Settings.ids` 会按游戏进行换算。每个连接主机的工具都会把这个训练家作为其玩家呈现（`tests/test_gui_catalog.py`）。《火红／叶绿》的名称会被截到第三世代游戏的 7 个字符；无法编码的名称会变为 `POKELDN`（`Settings.name`）。《传说 Z-A》只有在性别、ID 与名称都一致时，才会把接收到的宝可梦视为玩家自己的（[接收记录](za.md#what-the-trade-writes-into-a-received-record)）；《传说 阿尔宙斯》的记录会带上性别（[记录](pla.md#the-games-reader-and-the-pre-handler-phase)）。
 
 来自其他游戏的宝可梦文件（`.pk4` 到 `.pk7`、`.pb7`，以及 PKHeX 能读取的任何作品格式，`pokeldn.pokemon.FOREIGN`）会按[银行](#importing)转移宝可梦的方式进入交换请求对应的游戏：PKHeX 的 `convert` 会去掉其携带道具与第三／四世代的秘传招式，再让它经过 HOME 的转换（`Converted`）。游戏没有的种类或形态会被拒绝，并给出原因。
 
-### 读取你的训练家
+### 初训家
 
-“读取我的数据”会用某次运行从主机读到的最新训练家，填入某一行的 ID 与里 ID，以及名称、性别与语言。Switch 游戏从不显示里 ID；该值由连接本身携带。
+“设置”→“你的训练家”以 **构建交换时的初训家**（`receiver_owns`，默认是“你的训练家”）作为开始，它决定 App 为一次交换构建的宝可梦归谁所有。交换页面不会询问。
+
+| 提供的对象 | 你的训练家（关闭） | 接收主机（开启） | 写入时机 |
+|---|---|---|---|
+| 在 App 中构建的宝可梦 | “设置”中的训练家 | 与其交换的主机存档 | 构建时；开启后则在交换期间、提供对象发出之前 |
+| 宝可梦文件、银行中的宝可梦 | 其自身 | 其自身 | 从不 |
+
+选择 **接收主机** 后，手动填写训练家的字段会折叠在 **后备训练家** 后面（用于团体战、神秘礼物、导出、主机端身份，或无法读取接收主机存档时）。
+
+若 App 无法识别接收方的训练家，或 PKHeX 拒绝该更改，提供的宝可梦会按构建时的原样发出，App 会解释原因。异色宝可梦会保持异色。需要重掷遭遇时，新的训练家可能会改变个体值与大小。此设置对“原路送回”不适用。
+
+在 PKHeX 服务已经运行时，每条记录重新训练耗时不到 3 毫秒。
+
+### 查找你的训练家
+
+“查找我的训练家”会用某次运行从主机读到的最新训练家，填入某一行的 ID 与里 ID，以及名称、性别与语言。Switch 游戏从不显示里 ID；该值由连接本身携带。
 
 | 行 | 训练家的判定依据 |
 |---|---|
 | 火红、叶绿 | 主机的 LinkPlayer，`trainerId` = `SID << 16 \| TID`；在所有交换、神秘礼物与联盟交谊厅连接阶段中，两种角色都适用 |
-| Switch | 在 Let's Go、晶灿钻石／明亮珍珠、传说 阿尔宙斯、朱／紫或传说 Z-A 的交换中，两种角色都取主机的会话数据（[这是谁的存档](gift_simulated.md#whose-save-it-is)）；在剑／盾以及任何作品中，则取主机交换出的、由其存档捕捉的宝可梦（handler 为 0、游戏版本一致、不是蛋） |
+| 红宝石、蓝宝石、绿宝石 | 同一个 LinkPlayer，来自 LinkPlayer 版本为 1 到 3 的主机 |
+| Switch | 在 Let's Go、晶灿钻石／明亮珍珠、传说 阿尔宙斯、朱／紫或传说 Z-A 的交换中，两种角色都取主机的会话数据（[这是谁的存档](gift_simulated.md#whose-save-it-is)）；在《剑／盾》交换中，两种角色都取主机实时快照中的 MyStatus；在任何作品中，也可取主机交换过的、由其存档捕捉的宝可梦（handler 为 0、游戏版本一致、不是蛋） |
 
-启动器会为每位训练家打印一次 `[trainer] {json}`（`pokeldn.console_trainer`）；App 会按行、并按游戏保存最新的一条到 `settings.json` 的 `found_trainers`，并在隐私日志的遮盖规则下记录它。Switch 这一行为所有 Switch 作品服务，因此会采用最后一次交换到的那一条。若什么都没找到，“读取我的数据”会提示先进行一次交换。
+启动器会为每位训练家打印一次 `[trainer] {json}`（`pokeldn.console_trainer`）；App 会按行、并按游戏保存最新的一条到 `settings.json` 的 `found_trainers`，并在隐私日志的遮盖规则下记录它。Switch 这一行为所有 Switch 作品服务，因此会采用最后一次交换到的那一条。若什么都没找到，“查找我的训练家”会提示先进行一次交换。
 
 ### 为每个游戏设置训练家
 
-为每个游戏使用不同的训练家，可以让每个作品拥有各自的名称、性别、语言、ID 与里 ID，并逐个游戏编辑；ID 按该游戏的显示方式给出。从未编辑过的游戏会沿用共用的训练家。以两个版本发售的游戏会分别列出每个版本（《火红》与《叶绿》、《剑》与《盾》，以及其他作品），因此同一游戏的两个存档可以各自保留训练家；从未编辑过的版本会沿用该游戏的训练家。两个版本存在差异时，该游戏的工具会在“创建”与“加入”旁显示“你的游戏”，运行时会使用所选版本的训练家。`settings.json` 用 `per_game_trainer` 保存开关，用 `game_trainers` 保存各项值（游戏或版本键对应有差异的字段），用 `played` 保存每个游戏选定的版本。`Settings.own(game)` 是某个游戏看到的训练家；`Settings.ids`、`Settings.name`、`Settings.trainer` 以及启动参数 `{ot}`、`{tid}`、`{sid}`、`{language}`、`{gender}` 都通过它读取（`tests/test_gui_catalog.py`）。在某个游戏上按“读取我的数据”，会取从该游戏读到的最新训练家。“设置”会打开在最后编辑过的游戏上。
+**训练家档案：按游戏** 会让每个作品拥有各自的名称、性别、语言、ID 与里 ID，并逐个游戏编辑；只显示该游戏的 ID 格式。从未编辑过的游戏会沿用共用的训练家；自定义过的游戏可以用 **重置为共用训练家** 恢复为共用训练家。以两个版本发售的游戏会分别列出每个版本（《火红》与《叶绿》、《剑》与《盾》，以及其他作品），因此同一游戏的两个存档可以各自保留训练家；从未编辑过的版本会沿用该游戏的训练家。两个版本存在差异时，该游戏的工具会在“主机端”与“加入”旁显示“你的游戏”，运行时会使用所选版本的训练家。启动器接受 `--version` 的工具（《火红／叶绿》的交换（主机端）与神秘礼物）始终显示“你的游戏”，这是它唯一的版本选择器：该选择就是启动器的 `--version`、构建器的版本及其遭遇，以及代欧奇希斯的图像，并且对该游戏的所有工具都生效。`settings.json` 用 `per_game_trainer` 保存开关，用 `game_trainers` 保存各项值（游戏或版本键对应有差异的字段），用 `played` 保存每个游戏选定的版本。`Settings.own(game)` 是某个游戏看到的训练家；`Settings.ids`、`Settings.name`、`Settings.trainer` 以及启动参数 `{ot}`、`{tid}`、`{sid}`、`{language}`、`{gender}` 都通过它读取（`tests/test_gui_catalog.py`）。在某个游戏上按“查找我的训练家”，会取从该游戏读到的最新训练家。“设置”会打开在最后编辑过的游戏上。
 
 `settings.json` 位于数据文件夹中，与 App 分离，因此更新不会改动它：Windows 上为 `%APPDATA%\pokeldn`，macOS 上为 `~/Library/Application Support/pokeldn`，Linux 上为 `~/.local/share/pokeldn`。手机 App 会把它保存在各自的私有存储中，卸载时会被清除。
 
@@ -141,6 +155,9 @@ macOS 保留系统自带的窗口按钮；Windows 与 Linux 则在 App 标题栏
 
 ## 本机存储
 
+每个工具会在 `settings.json`（`tool_values`）中记住其表单、礼物与提供的宝可梦。每个工具上方的工具栏中、文档按钮旁的环形箭头按钮，会在确认后清除该工具的选项；文件、银行与设置会保留。
+
+
 “设置”→“存储”会显示可回收的空间；“清除本机文件”会在确认后于后台删除这些内容，期间会暂停连接阶段与烧录。请先保存问题反馈所需的任何内容。
 
 | 删除 | 保留 |
@@ -149,12 +166,12 @@ macOS 保留系统自带的窗口按钮；Windows 与 Linux 则在 App 标题栏
 
 ## 备份与还原
 
-“设置”→“存储”→“备份”会写出一个 zip（`pokeldn.app.backup`），其中包含 `pokeldn-backup.json` 与以下文件夹；“还原”会读回其中一个。
+“设置”→“存储”→“备份”会写出一个 zip（`pokeldn.app.backup`），其中包含 `pokeldn-backup.json` 与以下文件夹；“还原”会读回其中一个。“备份”操作不会影响自动还原快照。
 
 | zip 中的文件夹 | 来源 |
 |---|---|
 | `settings/settings.json` | 数据文件夹中的 `settings.json` |
-| `pokemon/` | 已生成与已导入的交换请求 |
+| `pokemon/` | 已构建与已导入的交换请求 |
 | `received/` | 在“设置”中选择的“已接收”文件夹 |
 | `bank/`、`saves/`、`gts/`、`macros/` | 银行、存档、GTS 与宏文件夹 |
 
@@ -195,9 +212,9 @@ macOS 保留系统自带的窗口按钮；Windows 与 Linux 则在 App 标题栏
 | 无法转入《Let's Go！皮卡丘／伊布》 | HOME 只从中取出 |
 | 蛋；携带道具或秘传招式的《火红／叶绿》宝可梦 | HOME 的《火红／叶绿》筛选 |
 | 没有该种类或形态 | 目标游戏的宝可梦数据表 |
-| 《传说 Z-A》记录转出 | PKHeX.Core 26.10.18 没有对应路径 |
+| 《传说 Z-A》记录转出 | PKHeX.Core 26.12.2 没有对应路径 |
 
-盒子会列出银行中的每只宝可梦，并支持按摘要（可按显示内容与英文名搜索：种类、昵称、性格、特性、精灵球）及其游戏名称搜索，还提供排序（最新、最早、图鉴编号、名称）与筛选（异色、等待交换、不合法）；排序、筛选与图鉴筛选会保存在 `settings.json` 的 `bank_view` 中。“选择”可以选中多只宝可梦（长按也会进入选择状态），用于一次导出到文件夹、移出交换队列或删除。选中多只时，侧边栏会列出每个游戏能接收其中多少只，并按盒子中的顺序把这些宝可梦加入所选交换工具的队列，直到占满其空位（一个队列可容纳六只）。图像的裁剪结果会连同其 SHA-256 保存在图像缓存的 `index.json` 中，因此打开盒子时无需重新解码此前已显示过的 PNG。
+盒子会列出银行中的每只宝可梦，并支持按摘要（可按显示内容与英文名搜索：种类、昵称、性格、特性、精灵球）及其游戏名称搜索，还提供排序（最新、最早、图鉴编号、名称）与筛选（异色、等待交换、不合法）；排序、筛选与图鉴筛选会保存在 `settings.json` 的 `bank_view` 中。“选择”可以选中多只宝可梦（长按也会进入选择状态），用于一次导出到文件夹、从交换中取出或删除。选中多只时，侧边栏会列出每个游戏能接收其中多少只，并按盒子中的顺序把这些宝可梦加入所选交换工具的队列，直到占满其空位（一个队列可容纳六只）。图像的裁剪结果会连同其 SHA-256 保存在图像缓存的 `index.json` 中，因此打开盒子时无需重新解码此前已显示过的 PNG。
 
 宝可梦面板中的“复制”会把同一条记录再存入银行一份，拥有自己的 id 与 HOME 追踪码（`bank.duplicate`）；一次交换或一次删除只会取走其中一份，另一份保留。
 
@@ -215,6 +232,14 @@ macOS 保留系统自带的窗口按钮；Windows 与 Linux 则在 App 标题栏
 
 “设置”→“高级”→“将不合法的宝可梦导入银行”（`Settings.bank_illegal`，默认关闭）只会在辅助程序的 `import` 请求中附带 `bank_illegal`。这样导入时会保留 PKHeX 标记的记录（原格式或经过 HOME 转换后），银行会将其标记为“不合法”。将其移出银行或用于交换，仍需遵循“允许不合法的宝可梦”。
 
+### 游戏拒绝的名称
+
+当仅因名称而使宝可梦不合法时，App 可以在导入、转换或准备交换请求的过程中缩短训练家名称或重置昵称。App 会报告任何更改。一条带有较长拉丁字母训练家名称、语言为日文的宝可梦 GO 导入记录，就是需要这种修复的一个例子。在编辑器中输入的名称会按输入内容保留。启用 **允许不合法的宝可梦** 时会跳过该修复。
+
+### 交换身份
+
+交换默认会保留所提供宝可梦的 PID 与加密常数。对于需要新值的重复交换，请启用 **所有选项** 下的 **每次运行使用新 PID**。银行中的宝可梦以及带有 HOME 追踪码的记录会保留其原始值，合法性依赖这些值的记录也是如此。
+
 ### HOME 追踪码设置
 
 对于被转移到其他游戏的宝可梦，以及经由 HOME 送来的礼物，PKHeX 会标记缺失的追踪码（`TransferTrackerMissing`）。HOME 3.1.0 及以后会拒绝不是它签发的追踪码（错误 10015）。“设置”→“高级”→“HOME 追踪码”（`Settings.home_tracker`）会随每次辅助程序请求发送，并以 `POKELDN_HOME_TRACKER` 传给运行。
@@ -224,7 +249,7 @@ macOS 保留系统自带的窗口按钮；Windows 与 Linux 则在 App 标题栏
 | `empty`（默认） | 无 | 带追踪码时合法即可通过 | PKHeX 会标记缺失的 HOME 追踪码 |
 | `made` | 随机的 63 位（与银行相同） | 不改变 | 无法存入 HOME |
 
-在 `empty` 下，辅助程序会在一份带有追踪码、并应用了 HOME 改动的副本上判定记录（`ValidWithTracker`），因为 PKHeX 会以追踪码作为跨 HOME 游戏进化与 Z-A 特性重新对齐的前提条件。礼物会遵循该设置（`MendGift`）；自行生成的追踪码会同时带上 HOME 的改动（`HomeSeen`：在《朱／紫》中以身高表示体型值，在 Z-A 中为身高、体重与头目证章）。《剑／盾》的神秘礼物卡片从不携带追踪码（[Pokemon HOME](swsh_gift.md#pokemon-home)）。
+在 `empty` 下，辅助程序会在一份带有追踪码、并应用了 HOME 改动的副本上判定记录（`ValidWithTracker`），因为 PKHeX 会以追踪码作为跨 HOME 游戏进化与 Z-A 特性重新对齐的前提条件。礼物会遵循该设置（`MendGift`）；自行生成的追踪码会同时带上 HOME 的改动（`HomeSeen`：在《朱／紫》中以身高表示体型值，在 Z-A 中为身高、体重与头目证章）。《剑／盾》的神秘礼物卡片从不携带追踪码（[宝可梦 HOME](swsh_gift.md#pokemon-home)）。
 
 ### 导入
 
@@ -244,9 +269,9 @@ macOS 保留系统自带的窗口按钮；Windows 与 Linux 则在 App 标题栏
 | 银行中某个游戏的格式 | 合法时原样保留 |
 | 其他任何格式 | 去掉携带道具、遗忘第三／四世代秘传招式；若合法，则转移到第一个能接收它的游戏：火红／叶绿、朱／紫、剑／盾、晶灿钻石／明亮珍珠、传说 阿尔宙斯、传说 Z-A |
 
-不合法的记录、校验和错误、其他游戏的蛋以及无法到达的种类都会被拒绝。`Bank/.imported` 会保存每条已导入记录的 SHA-256，因此重新导入同一存档时只会带入有改动的记录。
+不合法的记录、校验和错误、其他游戏的蛋以及无法到达的种类都会被拒绝。`Bank/.imported` 会保存每条已导入记录的 SHA-256，因此重新导入同一存档时只会带入有改动的记录。此前导入过、但已不在银行中的记录（已交换或已删除）会显示为“此前已导入”，并带有“再次导入”按钮；该按钮会从文件中移除其记录行并将其存入银行。“删除”按钮会立刻移除被删记录的行；已完成的交换会保留它。
 
-### 尚待确认
+### 尚未确定
 
 - HOME 是否接受自行生成的追踪码，或跨游戏转移的宝可梦上的空追踪码。
 - HOME 针对《火红／叶绿》的规则是否超出蛋、携带道具与秘传招式的范围。
@@ -317,23 +342,25 @@ macOS 保留系统自带的窗口按钮；Windows 与 Linux 则在 App 标题栏
 
 ## 奖章
 
-折起的“奖章”位于已创建或已加载的宝可梦下方，会列出辅助程序 `ribbons` 命令返回的内容：记录所属格式中的每一枚奖章（`RibbonInfo.GetRibbonInfo`），在单独加入当前记录时能被 PKHeX 合法性分析接受的，取它能接受的最高次数。第三世代的华丽大赛奖章是一个次数，从普通（1）到大师（4）。遭遇本身附带的奖章，例如活动赠送的经典奖章，无法取下。证章来自野生遭遇的随机结果，因此不会列出；PK3 上的第四世代回忆次数同样不会列出，因为没有任何第三世代游戏会写入它。开启“允许不合法的宝可梦”后，所有奖章都会列出，不合法的以红色显示。
+“奖章”是宝可梦“更多选项”的最后一节，会列出辅助程序 `ribbons` 命令返回的内容：记录所属格式中的每一枚奖章（`RibbonInfo.GetRibbonInfo`），在单独加入当前记录时能被 PKHeX 合法性分析接受的，取它能接受的最高次数。第三世代的华丽大赛奖章是一个次数，从普通（1）到大师（4）。遭遇本身附带的奖章，例如活动赠送的经典奖章，无法取下。证章来自野生遭遇的随机结果，因此不会列出；PK3 上的第四世代回忆次数同样不会列出，因为没有任何第三世代游戏会写入它。开启“允许不合法的宝可梦”后，所有奖章都会列出，不合法的以红色显示。更改该设置后，列表会重新读取。
 
-点击一次会发送带 `ribbons` `{property: count}` 的 `check`，并把结果保存为新文件；PKHeX 拒绝的结果会被丢弃，除非开启了“允许不合法的宝可梦”。列表取决于记录本身：用默认值创建的 100 级《朱》皮卡丘会列出最佳好友奖章、努力奖章、大师级奖章与帕底亚冠军奖章；《传说 Z-A》创建的记录则一枚也不列出。重新创建会从没有奖章开始。
+构建前，列表会从所选种类、形态与选项的一份临时记录中读取；读取后即删除，点击只会标记奖章。标记的奖章会保存在交换的选项（`ribbons`、`{name: count}`）中，并在每次构建后通过辅助程序的 `check` 添加：全部一起添加，或在 PKHeX 拒绝该组合时逐个添加它能接受的奖章，其余奖章会在结果下方标明为未添加且未标记。开启“允许不合法的宝可梦”会保留整套奖章。
+
+在已构建或已加载的记录上，点击一次会发送带 `ribbons` `{property: count}` 的 `check`，并把结果保存为新文件；PKHeX 拒绝的结果会被丢弃，除非开启了“允许不合法的宝可梦”。记录本身已有的奖章会显示在结果的一行中。列表取决于记录本身：用默认值构建的 100 级《朱》皮卡丘会列出最佳好友奖章、努力奖章、大师级奖章与帕底亚冠军奖章；《传说 Z-A》创建的记录则一枚也不列出。
 
 ## 团体战活动
 
-《朱／紫》太晶团体战（创建）的团体战活动卡片会用 [EventsGallery](https://github.com/projectpokemon/EventsGallery) 中的数据开放团体战（[活动团体战](sv_raid.md#event-raids)），并将其复制到 `EventsGallery/`（`pokeldn.app.events_gallery`）。“下载”会从 `codeload.github.com` 获取涉及 `Released/Gen 9/SV/Raid Events` 的最新提交，并保留每个活动最新的数据表；“检查更新”会比较该提交。复制只有完整之后才会替换旧内容；Windows 会以 `\\?\` 打开长路径。
+《朱／紫》太晶团体战（主机端）的团体战活动卡片会用 [EventsGallery](https://github.com/projectpokemon/EventsGallery) 中的数据开放团体战（[活动团体战](sv_raid.md#event-raids)），并将其复制到 `EventsGallery/`（`pokeldn.app.events_gallery`）。“下载”会从 `codeload.github.com` 获取涉及 `Released/Gen 9/SV/Raid Events` 的最新提交，并保留每个活动最新的数据表；“检查更新”会比较该提交。复制只有完整之后才会替换旧内容；Windows 会以 `\\?\` 打开长路径。
 
 选定一个活动后，团体战卡片会被限制在该活动的版本、进度与结晶范围内（`raid_event.constrain`），“寻找团体战”也会被限制在其结晶、头目与奖励表中（[寻找种子](sv_raid.md#finding-a-seed)、[体型证章](sv_raid.md#size-marks)）。只能捕捉一次的头目会提供“允许再次捕捉”（`--raid-catch-normal`）。折叠该卡片会恢复为标准团体战（“关闭：活动”）；副本中缺少的活动会显示“缺失：活动”，运行时会被拒绝。
 
-## 开团团体战的奖励
+## 主机端团体战的奖励
 
-“奖励”卡片提供模板（培养道具、薄荷、对战道具、树果、进化道具、太晶碎块、秘传调味料、宝物、精灵球），并共用一个 1 到 999 的数量；开始编辑会切换为自定义奖励，最多 45 行。“团体战自带奖励”会清除这些覆盖设置（[开团](sv_raid.md#hosting)；`gui/views/rewards.py`）。
+“奖励”卡片提供模板（培养道具、薄荷、对战道具、树果、进化道具、太晶碎块、秘传调味料、宝物、精灵球），并共用一个 1 到 999 的数量；开始编辑会切换为自定义奖励，最多 45 行。“团体战自带奖励”会清除这些覆盖设置（[主机端开团](sv_raid.md#hosting)；`gui/views/rewards.py`）。
 
 ## 团体战 NPC 队友
 
-“团体战 NPC 队友”卡片会补上主机留空的位置（[队友](sv_raid.md#partners)；`gui/views/raid_partners.py`）；若不做选择，开团方会像主机一样自行抽选。队友的进度通过 `--raid-partner-progress` 传入；每张卡片会显示训练家、宝可梦（等级为我方宝可梦的五分之四）、太晶属性、特性与招式，受青睐的队友会带有蓝色或银色条带（[受青睐的队友](sv_raid.md#favoured-partners)）。每次点击会按位置顺序传入 `--raid-partner`；当前阶段没有的选择会被丢弃。
+“团体战 NPC 队友”卡片会补上主机留空的位置（[队友](sv_raid.md#partners)；`gui/views/raid_partners.py`）；若不做选择，主机端会像游戏主机一样自行抽选。队友的进度通过 `--raid-partner-progress` 传入；每张卡片会显示训练家、宝可梦（等级为我方宝可梦的五分之四）、太晶属性、特性与招式，受青睐的队友会带有蓝色或银色条带（[受青睐的队友](sv_raid.md#favoured-partners)）。每次点击会按位置顺序传入 `--raid-partner`；当前阶段没有的选择会被丢弃。
 
 ## 集友圈
 
@@ -346,63 +373,31 @@ macOS 保留系统自带的窗口按钮；Windows 与 Linux 则在 App 标题栏
 
 ## 神秘礼物 - 模拟
 
-该工具在 Let's Go、晶灿钻石／明亮珍珠、传说 阿尔宙斯、朱／紫与传说 Z-A 上的卡片会列出 PKHeX 活动表中的配信宝可梦（[模拟神秘礼物](gift_simulated.md#the-gifts)；`gui/views/event_gifts.py`），最新在前，可搜索。点击一次会为“设置”中的训练家加入一份新副本；一次连接阶段最多可交换六份礼物。副本会保留创建它时所用的训练家。
+该工具在 Let's Go、晶灿钻石／明亮珍珠、传说 阿尔宙斯、朱／紫与传说 Z-A 上的卡片会列出 PKHeX 活动表中的配信宝可梦（[模拟神秘礼物](gift_simulated.md#the-gifts)；`gui/views/event_gifts.py`），最新在前，可搜索；输入数字可以查找卡片 ID 或初训家的训练家 ID，前导零可有可无，悬停在图块上会同时显示两者。点击一次会为“设置”中的训练家加入一份新副本；一次主机端会话最多可交换六份礼物。副本会保留创建它时所用的训练家。
 
-若某份礼物指定的领取者语言没有任何存档达到，会显示为不合法图块（[卡片触达的存档](gift_simulated.md#saves-a-card-reached)）。“为领取者重建”（默认开启）会为此类礼物按主机的存档重新生成（[为领取者重建](gift_simulated.md#made-for-the-receiving-player)）；若队列中没有符合条件的礼物，该开关会被禁用，也不会传入 `--for-receiver`。HOME 礼物会用琥珀色描边，并遵循 [HOME 追踪码设置](#the-home-tracker-setting)（[交换提供的副本](gift_simulated.md#the-copy-a-trade-offers)）。
+若某份礼物指定的领取者语言没有任何存档达到，会显示为不合法图块（[卡片触达的存档](gift_simulated.md#saves-a-card-reached)）。“为领取者构建”（默认开启）会为此类礼物按主机的存档重新构建（[为领取者构建](gift_simulated.md#made-for-the-receiving-player)）；若队列中没有符合条件的礼物，该开关会被禁用，也不会传入 `--for-receiver`。HOME 礼物会用琥珀色描边，并遵循 [HOME 追踪码设置](#the-home-tracker-setting)（[交换提供的副本](gift_simulated.md#the-copy-a-trade-offers)）。
 
 ## 隐私日志
 
-“设置”→“在日志中隐藏个人信息”（默认开启）会对显示与复制的日志进行遮盖（`pokeldn/app/redact.py`）：
-
-| 遮盖内容 | 显示为 |
-|---|---|
-| 路径中的主文件夹 | `~` |
-| iOS App 容器 | `<app>` |
-| MAC 的设备部分 | `**:**:**` |
-| `ot_name`、`ht_name`、`OT`、`nickname`、`trainer`、`player`、`name` 之后的带引号值（`POKELDN`、`PKLDN` 除外） | `***` |
-| `TID`、`SID`、`trainer_id` 之后的值 | `***` |
-| 出现过的训练家名称，以及“设置”中的名称，按整词匹配 | `***` |
-
-连接记录（`captures/`）不会被遮盖。链路本地地址会保留。
+“设置”→“在日志中隐藏个人信息”（默认开启）会对显示与复制的日志进行遮盖。已保存的连接记录不会被遮盖。
 
 ## 弹窗
 
-运行、子进程与 App 都可以在任何页面上打开弹窗（`pokeldn.popup`，插件 API 1.2）。
-
-| 类型 | 回调 |
-|---|---|
-| `acknowledge(title, text)` | `on_ack` |
-| `confirm(title, text, agree, disagree)` | `on_agree`、`on_disagree`、`on_dismiss` |
-| `choose(title, text, options)`（1.7，2 到 8 个选项） | `on_choice(index)`、`on_dismiss` |
-
-选项：`id`（重新打开已在显示的 id 会替换它并丢弃其回调）与 `tone`（`info`、`warning`、`error`）。打开时会返回 id；除非设置了 `set_dispatcher(dispatch)`，回调会在应答线程上运行。`cancel(id)` 会关闭一个弹窗。32 个未应答的弹窗会引发 `RuntimeError`。没有 App 时（`available()` 为 false），弹窗会变成一行 `[pop-up]` 输出。
-
-`runner.Process(..., popups=app.popups)` 会设置 `POKELDN_POPUPS=1`；子进程在 stdout 写出 `[popup]` 与 JSON，并从 stdin 读取 `[popup] {"id", "n", "answer"}`（`pokeldn.app.runner.child`）；`n` 会让对已被替换弹窗的迟到应答不产生任何效果。`pokeldn.app.popups.Manager` 负责保存，`gui.popups.Dialogs` 负责绘制。App 自身的弹窗会报告更新失败、插件被禁用，以及用“设置”中的训练家发送领取者礼物（[交换](gift_simulated.md#the-trade)）。
+启动器与插件可以打开对话框。插件作者可以使用 [弹窗 API](plugins.md#the-api-version-1)。
 
 ## 运行状态
 
-运行等待时，“连接阶段”面板会显示“等待主机连接”与已用时间；若无主机响应达 60 秒，会询问主机是否停在操作步骤指定的画面。“主机已连接”会在加入成功后出现。开发板的后端会在无线通信首次创建或扫描时打印一次 `[link] waiting`，之后在每次站点或连接变化时打印 `[link] joined` 与 `[link] left`（`pokeldn.ldn.show_link`，仅在 App 启动的运行中；插件提供的无线通信不会打印这些内容）。
+运行等待时，“连接阶段”面板会显示“等待主机连接”与已用时间；若无主机响应达 60 秒，会询问主机是否停在操作步骤指定的画面。“主机已连接”会在加入成功后出现。开发板的后端会在无线通信首次充当主机端或进行扫描时打印一次 `[link] waiting`，之后在每次站点或连接变化时打印 `[link] joined` 与 `[link] left`（`pokeldn.ldn.show_link`，仅在 App 启动的运行中；插件提供的无线通信不会打印这些内容）。
+
+“停止并开始”会等待当前启动器退出，然后启动按下按钮时所选择的工具。在关闭过程中浏览到另一个工具，不会更改该选择。
 
 ### 运行失败时
 
-`pokeldn.app.failure` 会读取该次运行的输出行，指出一个原因，并给出可修复它的页面：
+“连接阶段”面板会给出首个诊断出的原因，并可以带你前往“开发板”或“设置”。如果面板无法诊断失败原因，请使用 **复制日志**。
 
-| 原因 | 匹配内容 | 按钮 |
-|---|---|---|
-| 开发板断开 | `[esp32] The board's USB connection failed`、`the board left USB` | 开发板 |
-| 端口被占用 | `Resource busy`、`Access is denied`、errno 13 | 开发板 |
-| 固件不匹配 | `board speaks protocol N, host speaks M` | 开发板 |
-| 开发板无响应 | HELLO 无回复、端口的设备消失 | 开发板 |
-| 缺少密钥 | `prod.keys has no NAME`（`ldn.MissingKey`） | 设置 |
-| 加入失败 | `the board could not join` | |
-| 没有主机 | 出现 `[link] waiting` 且从未出现 `[link] joined`，未完成交换 | |
-| 其他任何情况 | 回溯信息与非零退出码 | 复制日志 |
+### 重试失败的交换
 
-第一条匹配的行会决定原因。玩家主动停止的运行，或已完成一次交换的运行，不会报告任何内容。神秘礼物信标（`Tool.joins` 为 false）从不会被归咎于主机。
-
-### 自动重试失败的交换
-
-开启“设置”中的“自动重试失败的交换”后，若一次交换运行以可重试的原因结束（开发板断开、加入失败、没有主机），会在 15 秒后用尚未交换的队列宝可梦重新开始，最多连续三次；完成过一次交换的运行会重置计数。“不重试”会取消等待；按下“开始”或改选其他工具也会取消。
+开启“设置”中的“重试失败的交换”后，若一次交换运行以可重试的原因结束（开发板断开、加入失败、没有主机），会在 15 秒后用尚未交换的队列宝可梦重新开始，最多连续三次；完成过一次交换的运行会重置计数。“不重试”会取消等待；按下“开始”或改选其他工具也会取消。
 
 ## 设置搜索
 
@@ -423,33 +418,23 @@ macOS 上为 Cmd，其他平台为 Ctrl：
 
 “设置”→“放大文字”会把所有文字放大 15 %（`gui/theme.py` 的 `text_scale`），在启动时读取。最浅的文字颜色 `#98989D` 在其最浅的底色上仍保持 4.8:1 的对比度。
 
+## 性能
+
+`python tools/gui_patch_profile.py LOG` 会记录补丁耗时、控件数量与事件。在 M4 上，整页 Flet 更新包含 800 个控件时耗时 5–60 毫秒。更新滚动渐隐并遍历完整的工具子树耗时 8–13 毫秒，而浅层更新只需 0.3 毫秒。从 PKHeX 获取《朱／紫》或《剑／盾》的合法交换请求选项耗时 0.6–0.9 秒。软件渲染器或低端 GPU 可能暴露出在更快的硬件上难以察觉的停顿。
+
 ## 进度
 
 一次运行会打印 `[progress] DONE TOTAL UNIT TITLE`（`pokeldn.progress.show`，API 1.7；`UNIT` 为 `bytes` 或 `items`）来绘制进度条，显示已处理量、30 秒速率与剩余时间，每个标题每秒最多四行。`[save]` 行会绘制同样的进度条。
 
 ## 更新
 
-启动时 App 会请求 `api.github.com/repos/Decryptu/pokeldn/releases/latest`（超时 5 秒）。若某个 `vX.Y.Z` 标签高于 `pokeldn.__version__`，会增加一个“更新”条目，提供“立即更新”或“下载”。
+**立即更新** 会就地安装一个发行版，并保留无关的文件。当无法就地安装时（包括源码检出与不可写的安装位置），**下载** 可用。受管理的 Windows 安装可以请求管理员批准。
 
-“立即更新”（`pokeldn.app.update`）会把平台归档与 `SHA256SUMS` 下载到 `update/`，校验和不符时拒绝，然后解包（`ditto -x -k`、`tarfile` 的 `data` 过滤器、`zipfile`），并启动 `pokeldn --apply-update NEW TARGET PID VERSION`（`gui/updating.py`）。该辅助程序会等待旧 App 退出（在 Windows 上还要等其进程退出），将其重命名为 `.<name>.old`，复制新版本并打开；任何失败都会还原旧 App。新 App 会读取一次 `update/outcome.json`。校验和只能发现损坏，并不能验证发行版的身份。
-
-| 情况 | 行为 |
-|---|---|
-| 预发布、草稿、异常标签 | 不提供 |
-| 没有网络 | “立即检查”会显示 GitHub 没有回应 |
-| 在“设置”中关闭更新 | 启动时不发出请求 |
-| 没有归档或 `SHA256SUMS`、从源码检出运行、App Translocation、文件夹不可写（macOS、Linux） | 仅提供下载 |
-| Windows，`C:\Program Files` | “立即更新”需经 UAC（`ShellExecuteExW` 的 `runas`） |
-| Windows，另一驱动器的根目录（`D:\pokeldn`） | “立即更新”无需 UAC：替换只会在 App 旁新增文件夹，而卷的根目录允许普通用户这样做。0.34.0 之前的发行版会用文件探测根目录，因此在那里要求 UAC，标准用户更新时会停在“Windows 没有授予 pokeldn 修改 D:\ 的权限”；从这样的发行版升级时，需要手动下载一次下一个版本 |
-| Windows，映射驱动器或 `subst` 驱动器 | 会保留盘符；辅助程序用两种写法都能找到旧 App 的进程；需要 UAC 时，辅助程序拿到的是该盘符所指的文件夹，因为提权后的进程看不到用户会话映射的盘符 |
-| App 文件夹中存在打包版不会附带的条目（桌面上散放着 `pokeldn.exe` 与 `_internal`） | 仅提供下载；辅助程序会拒绝来自旧 App 的同一文件夹，因为替换会把该文件夹重命名并整个删除 |
-| 有连接阶段、烧录或清理正在进行 | 会要求先完成 |
-
-`scripts/check_update.py ARCHIVE FOLDER` 会针对 127.0.0.1 测试打包版 App 的更新；`POKELDN_UPDATE_URL` 可以替换该端点（`tests/test_app_update.py`）。macOS 在 `/Applications` 中是否会请求 App 管理权限，尚未实测。
+更新前，请先结束所有连接阶段或固件烧录。App 会校验归档的校验和。Windows 上 0.34.0 之前的版本，如果安装在副驱动器，可能需要手动下载。截至 0.66.8 的版本，如果安装文件夹中还包含个人文件，也可能需要手动下载。macOS 在 `/Applications` 中是否会请求 App 管理权限，尚未实测。
 
 ## 复制交换
 
-交换的复制按钮会把同一只宝可梦插入为下一项交换。已创建的宝可梦会按相同的选择重新创建，因此副本拥有自己的 PID；《晶灿钻石／明亮珍珠》会拒绝存档中已存在该 PID 的交换请求。来自文件的宝可梦会逐字节复制。
+交换的复制按钮会把同一只宝可梦插入为下一项交换。已构建的宝可梦会按相同的选择重新构建，因此副本拥有自己的 PID；《晶灿钻石／明亮珍珠》会拒绝存档中已存在该 PID 的交换请求。来自文件的宝可梦会逐字节复制。
 
 ## 文件拖放
 
@@ -461,7 +446,7 @@ macOS 上为 Cmd，其他平台为 Ctrl：
 | 开发板固件卡片 | pokeldn 的 `.bin` |
 | 任意路径输入框 | 该文件，或其所在文件夹 |
 
-Flet 1.0.2 的客户端不支持拖放；`scripts/build_client.py` 会用 `gui/flet_drop`（[desktop_drop](https://pub.dev/packages/desktop_drop)）把 Flet 客户端构建到 `gui/client/<platform>`，使用 `python -m flet_cli.cli --version --json` 所报的 Flutter 版本，macOS 部署目标为 12.0。没有它时，`gui/main.py` 会运行 Flet 自带的客户端，不支持拖放。
+从源码检出运行时，需要下文可选的自定义客户端才能接受拖放。
 
 ## “文档”页面
 
@@ -496,7 +481,7 @@ Raspberry Pi OS 会把 piwheels 添加为软件包索引，而 piwheels 的 `fle
 mkdir -p gui/firmware
 OUT="$PWD/gui/firmware"
 cd firmware/esp32
-for t in esp32:radio esp32s3:radio-s3 esp32c3:radio-c3 esp32c6:radio-c6; do
+for t in esp32:radio esp32s2:radio-s2 esp32s3:radio-s3 esp32c3:radio-c3 esp32c6:radio-c6; do
   chip=${t%%:*}; name=${t#*:}
   idf.py -B build/$chip -D SDKCONFIG="$PWD/build/$chip/sdkconfig" set-target $chip
   idf.py -B build/$chip -D SDKCONFIG="$PWD/build/$chip/sdkconfig" build
@@ -511,16 +496,19 @@ for t in esp32:ble esp32c6:ble-c6; do
   idf.py -B build/$name merge-bin -o "$OUT/pokeldn-radio-$name.bin"
 done
 unset POKELDN_BLE
-for t in esp32:E32R40T esp32s3:SZPI; do   # the colour screen boards (hardware_esp32.md, The screen)
+for t in esp32:E32R40T esp32:IDEASPARK19 esp32s3:SZPI esp32s3:STICKS3; do   # the colour screen boards (hardware_esp32.md, The screen)
   chip=${t%%:*}; name=$(echo ${t#*:} | tr A-Z a-z)
   POKELDN_DISPLAY=${t#*:} idf.py -B build/$name -D SDKCONFIG="$PWD/build/$name/sdkconfig" set-target $chip
   POKELDN_DISPLAY=${t#*:} idf.py -B build/$name -D SDKCONFIG="$PWD/build/$name/sdkconfig" build
   idf.py -B build/$name merge-bin -o "$OUT/pokeldn-radio-$name.bin"
 done
 cd ../pad
-idf.py -B build -D SDKCONFIG="$PWD/build/sdkconfig" set-target esp32s3
-idf.py -B build -D SDKCONFIG="$PWD/build/sdkconfig" build
-idf.py -B build merge-bin -o "$OUT/pokeldn-pad-s3.bin"
+for t in esp32:pad esp32s3:pad-s3; do
+  chip=${t%%:*}; name=${t#*:}
+  idf.py -B build/$chip -D SDKCONFIG="$PWD/build/$chip/sdkconfig" set-target $chip
+  idf.py -B build/$chip -D SDKCONFIG="$PWD/build/$chip/sdkconfig" build
+  idf.py -B build/$chip merge-bin -o "$OUT/pokeldn-$name.bin"
+done
 cd ../..
 python scripts/build_client.py
 python scripts/build_unicorn.py   # needs CMake
@@ -545,8 +533,9 @@ python scripts/pack_app.py
 - 永远不要对可执行文件或 PKHeX 辅助程序执行 strip：二者在 Mach-O 映像之后都附带一个归档。
 - `scripts/pack_flet.py` 会保留查看器的授权项；没有 `com.apple.security.files.user-selected.read-write` 时，选择 `prod.keys` 会引发 `ENTITLEMENT_NOT_FOUND`。
 - 在 Linux 上，`pokeldn/app/paths.py` 会恢复用户的 `LD_LIBRARY_PATH`（内置的 `libstdc++` 会破坏 Fedora 的 EGL），并设置 `FLET_LINUX_DISTRO`。
+- 使用 Wayland 并带有 XWayland（设置了 `DISPLAY`）的会话中，除非用户另行设置，否则 `paths.py` 会设置 `GDK_BACKEND=x11`：在某些驱动上，查看器在 Wayland 下会记录 `Failed to create OpenGL context` 并显示黑窗口。`GDK_BACKEND=wayland` 可覆盖它。
 - Unicorn 在控制流保护下会以 `0xC0000409` 中止（[unicorn#2281](https://github.com/unicorn-engine/unicorn/issues/2281)）；打包脚本会清除 `pokeldn.exe` 中的 `GUARD_CF`（`0xC160` 改为 `0x8160`）。永远不要在冻结版检查中启用 `faulthandler`。
-- 在 Windows 上，`pokeldn.exe` 是 GUI 子系统（子系统 2），不会打开控制台窗口。与其同目录的 `pokeldn-run.exe` 是同一文件、子系统为 3：每次运行、烧录与辅助程序都以管道和 `CREATE_NO_WINDOW` 启动它，因此它的日志能到达 App，而关闭 stdin 即可停止它。
+- 在 Windows 上，`pokeldn.exe` 是 GUI 子系统（子系统 2），不会打开控制台窗口。每次运行、烧录与辅助程序都会以管道启动 `pokeldn.exe` 自身，因此它的日志能到达 App，而关闭 stdin 即可停止它。由二者启动的控制台程序若没有获得 `CREATE_NO_WINDOW`，就会打开自己的窗口：请传入 `**NO_WINDOW`（`pokeldn/windowless.py`）；`tests/test_windowless.py` 会检查 `bin/`、`pokeldn/` 与 `gui/` 中每一次启动。
 
 ### App 图标
 

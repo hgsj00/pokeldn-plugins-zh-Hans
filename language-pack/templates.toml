@@ -77,3 +77,4 @@
 "it came from another trainer, {trainer}" = "它来自其他训练家 {trainer}"
 "PKHeX's GameCube gift table has no species {species}." = "PKHeX 的 GameCube 配信表中没有种类 {species}。"
 "No Gen 3 event is named {event}." = "没有名为 {event} 的第三世代活动。"
+"card {card} gave it in {termFrom} alone, never to a save in {termTo}" = "{card} 号卡片仅配信给使用{termFrom}的存档，使用{termTo}的存档无法领取"

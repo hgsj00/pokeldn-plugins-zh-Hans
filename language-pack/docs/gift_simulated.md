@@ -5,29 +5,11 @@ title: 模拟神秘礼物
 
 模拟神秘礼物会把一只官方配信宝可梦带入无法通过本地通信接收神秘礼物卡片的游戏：该游戏的交换主机端会以收到礼物的训练家身份提供一份全新的合法副本，而主机的玩家则换回一只宝可梦，这只宝可梦会进入“已接收”。指定了接收者的礼物则按主机自己的存档生成（[为接收玩家生成](#made-for-the-receiving-player)）。
 
-| 游戏 | 工具 | 对应主机端 | 提供标志 |
-|---|---|---|---|
-| 《Let's Go！皮卡丘／伊布》 | `lgpe-gift-host` | 交换（主机端），`bin/lgpe_host.py` | `--offer` |
-| 《晶灿钻石／明亮珍珠》 | `bdsp-gift-host` | 交换（主机端），`bin/bdsp_host.py` | `--offer` |
-| 《传说 阿尔宙斯》 | `pla-gift-host` | 交换（主机端），`bin/pla_host.py` | `--trade-box-record` |
-| 《朱／紫》 | `sv-gift-host` | 交换（主机端），`bin/sv_host.py`（[为主机开启主机端](sv.md#hosting-for-a-console)） | `--trade-offer` |
-| 《传说 Z-A》 | `za-gift-host` | 交换（主机端），`bin/za_host.py` | `--trade-offer` |
-
-每个工具都是其游戏中的交换（主机端），按交换顺序最多放入六只配信宝可梦（`catalog.simulated_gift`）；主机端在多次交换之间保持会话。
+桌面版 **神秘礼物 - 模拟**工具会为每款游戏使用本地交换主机端。
 
 ## 礼物
 
-PKHeX.Core 内嵌了其合法性检查所知的每一份配信，每款游戏一张表；不会下载任何内容。PKHeX 服务的 `gift_events` 会列出某张表中的宝可梦卡片（不含蛋与道具卡片），按 `EncounterServerDate.GetDistributionWindow` 由新到旧排列，无日期的卡片排在最后。PKHeX.Core 26.10.18 包含：
-
-| 游戏 | 表 | 配信宝可梦 | 开放时间 | HOME 的 | 你的初训家 |
-|---|---|---:|---|---|---:|
-| 《Let's Go！皮卡丘／伊布》 | `MGDB_G7GG` | 15 | 无日期，但 HOME 的美录坦（2025 年 2 月 11 日）除外 | 美录坦（9028） | 3 |
-| 《晶灿钻石／明亮珍珠》 | `MGDB_G8B` | 9 | 2022 年 5 月 18 日至 2025 年 1 月 27 日，其中 5 张无日期 | 草苗龟、小火焰猴、波加曼（9015 至 9017）、玛纳霏（9026） | 3 |
-| 《传说 阿尔宙斯》 | `MGDB_G8A` | 11 | 2022 年 1 月 27 日至 2025 年 1 月 27 日 | 木木枭、火球鼠、水水獭（9018 至 9020）、眷恋云（9027） | 3 |
-| 《朱／紫》 | `MGDB_G9` | 106 | 2022 年 11 月 17 日至 2026 年 6 月 5 日 | 新叶喵、呆火鳄、润水鸭（9021 至 9023）、美洛耶塔（9024）、烈咬陆鲨（9035） | 29 |
-| 《传说 Z-A》 | `MGDB_G9A` | 9 | 2025 年 10 月 14 日至 2026 年 8 月 28 日 | 菊草叶、暖暖猪、小锯鳄（9031 至 9033）、波尔凯尼恩（9034） | 5 |
-
-礼物的键是 `card-species-form`，在《朱／紫》中还要加上太晶属性（`0503-964-0-10` 是 Gavin 的海豚侠）。《朱／紫》的卡片 1521 收录了十八只梦幻，每种太晶属性各一只。
+礼物列表来自 PKHeX 内嵌的配信表。更新 PKHeX 可能会改变它。
 
 工具会按“设置”中的训练家收到它时的样子列出每份礼物（PKHeX 的 `ConvertToPKM`）：卡片固定了初训家与语言时用卡片的，否则用你的初训家，并带上等级、太晶属性、是否异色、携带道具与开放日期（[神秘礼物 - 模拟](gui.md#mystery-gift---simulated)）。某张“你的初训家”卡片从未配信到“设置”中训练家语言对应的存档时，会被列为不合法。
 
@@ -38,7 +20,7 @@ PKHeX.Core 内嵌了其合法性检查所知的每一份配信，每款游戏一
 - 语言：副本使用存档的语言。卡片固定了其他语言时，由 PKHeX 的 `CanHaveLanguage` 决定（`InTrainerLanguage`）。
 - 版本：在 `"only_version"` 下，卡片会拒绝它从未配信到的版本（`ReachedVersion`）。HOME 的卡片（9000 起）配信到两个版本；另一张固定了来源的卡片则只配信到那个版本；其他情况由 `RestrictVersion`（《Let's Go！皮卡丘／伊布》的 `IRestrictVersion`）决定。
 
-自带训练家的卡片永不会被拒绝：它的副本是交换来的宝可梦。在 PKHeX.Core 26.10.18 中，仅有的被拒绝的“你的初训家”卡片是《Let's Go！皮卡丘／伊布》的美录坦与美录梅塔（1501、1502），它们只在简体中文下合法（`WB7.IsMainlandChinaGift`）。
+自带训练家的卡片永不会被拒绝：它的副本是交换来的宝可梦。在 PKHeX.Core 26.12.2 中，仅有的被拒绝的“你的初训家”卡片是《Let's Go！皮卡丘／伊布》的美录坦与美录梅塔（1501、1502），它们只在简体中文下合法（`WB7.IsMainlandChinaGift`）。
 
 ### HOME 的礼物
 
@@ -58,6 +40,24 @@ PKHeX 的 HOME 卡片会重建 HOME 所发放的内容：
 - 《Let's Go！皮卡丘／伊布》的美录坦（9028）会保留 HOME 的身高与体重（`WB7.IsHeightWeightFixed`、`ResetSizes`）。
 - 《传说 Z-A》的菊草叶、暖暖猪与小锯鳄（9031 至 9033）会获得 HOME 的个体值，三项为满值，其余为 20（`WA9.HomeBaseIV`、`SetHomeIVs`）。
 
+### 相遇日期
+
+对于 PKHeX 记录了配信窗口的礼物，相遇日期会落在窗口之内；其余礼物的日期则由 PKHeX 设为今天。对于《Let's Go！皮卡丘／伊布》《剑／盾》与《晶灿钻石／明亮珍珠》，`services/pkhex/GiftDates.cs` 会从 Serebii 的活动页面（[2018](https://www.serebii.net/events/2018.shtml)、
+[2019](https://www.serebii.net/events/2019.shtml)、
+[2020](https://www.serebii.net/events/2020.shtml)、[2021](https://www.serebii.net/events/2021.shtml)、
+[2022](https://www.serebii.net/events/2022.shtml)、
+[2024](https://www.serebii.net/events/2024.shtml)、[2025](https://www.serebii.net/events/2025.shtml)、
+[序列号](https://www.serebii.net/swordshield/serialcode.shtml)）取这些礼物配信开放当天的日期，并按种类、等级与卡片的训练家 ID 匹配。若这些页面之间存在分歧，表中采用相符的日期：
+
+| 礼物 | 页面 | 表格 |
+|---|---|---|
+| 搭档帽皮卡丘（1633） | 2020 年 9 月 23 日与 29 日 | 9 月 29 日 |
+| 极巨化卡比兽（107），Jump Festa | 2019 年 11 月 21 日与 12 月 21 日 | 12 月 21 日 |
+| 极巨化巨炭山与拉普拉斯（115、116），World Hobby Fair | 2019 年 12 月 21 日与 2020 年 1 月 19 日 | 1 月 19 日 |
+| 帝牙卢卡与帕路奇亚（144） | 2022 年 8 月 25 日与 26 日 | 8 月 26 日 |
+
+神秘礼物 - 模拟（`gift_event`）与连接交换的宝可梦构建器（`make`）都会在遭遇为 `MysteryGift` 时应用相同的日期。《Let's Go！皮卡丘／伊布》与《剑／盾》中的梦幻（2001）来自 Poke Ball Plus，而不是带日期的配信，因此保留今天的日期。通过本地通信领取的卡片则采用主机的日期（[卡片日期](swsh_gift.md#the-cards-date)）。
+
 ## 交换提供的副本
 
 `gift_event` 会为“设置”中的训练家在该游戏的每个版本上各生成一份新副本，直到有一份合法。按原样不合法时，副本会获得经手人 POKELDN。招式绝不会被重新适配，被拒绝的 PID 在每个版本上最多重新抽取八次。主机端会以提供内容的形式再次检查该副本；每次运行新 PID 会在卡片需要抽取时给出新的 PID 与加密常数。无论采用哪种 HOME 追踪码设置，每份礼物都能通过（`tests/test_pokemon_service.py`）。
@@ -72,29 +72,9 @@ PKHeX 的 HOME 卡片会重建 HOME 所发放的内容：
 
 `--for-receiver`（在 App 中默认开启）会在交换过程中为主机自己的存档生成一份“你的初训家”礼物。自带训练家的礼物按原样送出。只有在带有经手人时才合法的礼物（`handled`：HOME 的新叶喵、呆火鳄、润水鸭、菊草叶、暖暖猪、小锯鳄）会随“设置”中的训练家送出，因为存档收到以自己为初训家的宝可梦时会清除经手人，PKHeX 随后便会拒绝它（[交换会改写什么](sv.md#what-a-trade-rewrites)）。App 会把每次提供的内容以 `--gift-event KEY` 传入（`command._args`）。
 
-启动时，主机端会用探测训练家 `receiver_gift.PROBE` 向 `gift_event` 询问该卡片，以此判断卡片是否指定了接收者（`your_ot`），并启动服务。五个主机端共用 `pokeldn.receiver_gift`，其中的 `ReceiverGift` 位于联机伙伴本应在的位置（[在启动器中](online.md#in-a-launcher)）。
-
 ### 存档属于谁
 
-当存档自己捕捉了所提供的宝可梦时，该宝可梦会指明这个存档：初训家（经手人为 0）、属于该游戏的某个版本、不是蛋。它会给出初训家名称、16 位 TID 与 SID、性别、语言与版本（`receiver_gift.own_trainer`），在工作线程中读取（`Service.owner`；《朱／紫》用 Python，`receiver_gift.sv_owner`）。
-
-| 游戏 | “你的初训家”卡片 | 主机的提供内容 | 版本 |
-|---|---|---|---|
-| 《Let's Go！皮卡丘／伊布》 | 美录坦（1501）、美录梅塔（1502），两者都仅限简体中文存档；梦幻（2001） | 第 r 次交换中的 kind 2 + 2r，一个加密的 232 字节 PB7 | 42 皮卡丘、43 伊布 |
-| 《晶灿钻石／明亮珍珠》 | HOME 的草苗龟、小火焰猴、波加曼（9015 至 9017） | 0x13，一个加密的 328 字节 PB8 | 48 晶灿钻石、49 明亮珍珠 |
-| 《传说 阿尔宙斯》 | HOME 的木木枭、火球鼠、水水獭（9018 至 9020） | 选择器 4，一个加密的 376 字节 PA8 | 47 |
-| 《朱／紫》 | 9 张卡片，其中有梦幻（1521）与皮卡丘（1501） | `80 00 02 00` 的 348 字节主体（[交换消息所携带的记录](sv.md#the-record-a-trade-message-carries)） | 50 朱、51 紫 |
-| 《传说 Z-A》 | 喷火龙（1607）、拉鲁拉丝（1601） | 354 字节的选择内容 | 52 |
-
-否则，主机的会话会在任何宝可梦之前指明存档（`receiver_gift.hear`）：
-
-| 游戏 | 主机的消息 | 指明的内容 |
-|---|---|---|
-| 《Let's Go！皮卡丘／伊布》 | kind 1，存档的 MyStatus 块（[Kind 1](lgpe_session.md#the-games-messages-on-the-reliable-protocol)，`pb7.first_trainer`） | ID 对、版本、性别、语言、名称 |
-| 《晶灿钻石／明亮珍珠》 | 0x24 `TradeTranerData`，在交换开启时（[宝可梦](bdsp_trade.md#the-pokemon)，`room.traner_trainer`） | ID 对、版本、语言、名称 |
-| 《传说 阿尔宙斯》 | 其 0x81 数据交换记录，即存档的 MyStatus 块（[游戏的读取器](pla.md#the-games-reader-and-the-pre-handler-phase)，`data_exchange.read_trainer`） | ID 对、版本、性别、语言、名称 |
-| 《朱／紫》 | 其身份块中的记录 1，位于其站点索引的 0x81 端口（[记录](sv.md#the-records)，`sv_host.identity_chunk`，`reference.identity_trainer`） | ID 对、版本、性别、语言、名称 |
-| 《传说 Z-A》 | 1400 身份（[游戏自身的交换](za.md#the-games-own-exchange)，`reference.identity_trainer`） | ID 对、性别、语言、名称 |
+若提供的宝可梦是由接收存档自己捕捉的，它会提供自身的训练家信息。若提供的宝可梦来自其他存档，则启动器的会话身份会提供它所能提供的信息。
 
 《晶灿钻石／明亮珍珠》的会话从不指明性别（[模型](bdsp_protocol.md#the-model)）；所提供的宝可梦会指明，作为初训家，或作为游戏写在每只收到的宝可梦上的经手人（[主机对收到的宝可梦做了什么](bdsp_trade.md#what-the-console-does-to-a-received-pokemon)）。会话缺少的字段，在所提供的宝可梦的初训家（经手人为 0）或经手人（经手人为 1）与会话的名称和 ID 对相符时取自该宝可梦，否则取自“设置”。日志会写出每个这样的字段（`[gift] the console's Pokemon ... cannot name the save`）。《传说 阿尔宙斯》与《传说 Z-A》只有一个版本。在之后的交换中提供的已捕捉宝可梦优先于会话，副本会重新生成。
 
@@ -118,7 +98,7 @@ PKHeX 的 HOME 卡片会重建 HOME 所发放的内容：
 | 《朱／紫》 | `trade.load_offer` | 交换消息所携带的 348 字节主体 |
 | 《传说 Z-A》 | `za_host.gift_offer` | 能解密成功的 354 字节提供内容；礼物绝不会以坏蛋的形式送出 |
 
-PKHeX 无法生成的副本，或未通过检查的副本，会按 App 生成时的原样送出；日志（`[gift] could not be made ...`）与提示框会指明存档与阶段（`receiver_gift.maker`）：
+PKHeX 无法生成的副本，或未通过检查的副本，会按 App 生成时的原样送出；日志（`[gift] could not be made ...`）与提示框会指明存档与阶段（`for_receiver.maker`）：
 
 | 位置 | 原因内容 |
 |---|---|

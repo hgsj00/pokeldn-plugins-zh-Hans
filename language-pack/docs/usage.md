@@ -4,7 +4,7 @@ title: 命令行用法
 
 # 命令行用法
 
-本页列出各游戏作品的命令行入口。请在仓库根目录运行。源码工具需要 Python 3.11+、Switch 的 `prod.keys`（默认 `~/.switch/prod.keys`，或 `--keys PATH`），以及一块已刷好固件的 ESP32 开发板。参见[支持的开发板](hardware_esp32.md#supported-boards)和[构建与刷写](hardware_esp32.md#building-and-flashing)。
+本页列出各游戏作品的命令行入口。请在仓库根目录下运行。源码工具需要 Python 3.11+、Switch 的 `prod.keys`（默认 `~/.switch/prod.keys`，或 `--keys PATH`），以及一块已刷好固件的 ESP32 开发板。参见[支持的开发板](hardware_esp32.md#supported-boards)和[构建与刷写](hardware_esp32.md#building-and-flashing)。
 
 ```bash
 python3 -m venv .venv
@@ -27,22 +27,21 @@ python -m pokeldn --radio esp32:auto swsh-host --offer-file offer.pk8
 ./.venv/bin/python bin/frlg_trade_host.py -o output.pk3 PARTY1.pk3 PARTY2.pk3          # host a Direct Corner trade
 ```
 
-主机端送出 `PARTY2.pk3`，并把收到的内容写入 `output.pk3`。默认值来自 `config/host.toml`，然后是 `config/host.local.toml`；参数会覆盖两者（`--print-effective-config`）。在 `Hosting Direct Corner` 之后：Direct Corner → Join Group → pokeldn 的训练家 → 挑选并确认。`--trades N`（1 到 6）会送出 0 到 N-1 号槽位，每次交换用一个；最后一个之后选 CANCEL、YES。
+主机端送出 `PARTY2.pk3`，并把收到的内容写入 `output.pk3`。默认值来自 `config/host.toml`，然后是 `config/host.local.toml`；参数会覆盖两者（`--print-effective-config`）。在 `Hosting Direct Corner` 之后：Direct Corner、Join Group、pokeldn 的训练家、挑选并确认。`--trades N`（1 到 6）会送出 0 到 N-1 号槽位，每次交换用一个；最后一个之后选 CANCEL、YES。
 
 | 参数 | 用途 |
 |---|---|
 | `--keys PATH` | `prod.keys` 的位置 |
-| `--slot N` | 送出的队伍成员，从 0 开始计数 |
+| `--slot N` | 送出的队伍成员，从零开始计数 |
 | `--capture FILE` | JSONL 诊断抓取 |
 | `--config` / `--local-config` / `--no-local-config` | 替换或禁用某一层配置 |
 | `--ot NAME`, `--version firered\|leafgreen`, `--id TID[:SID]` | 单次运行的训练家覆盖值（各为 0..65535；LinkPlayer ID 为 `(SID << 16) \| TID`） |
-| `--verbose` | 逐包输出；仅在配合 `--replay` 时，会使实时连接卡住 |
 
 [`pokeldn/config.py`](../pokeldn/config.py) 中的 `DEFAULT_TRAINER` 保存其余默认值。协议：[连接协议](frlg_link.md)。
 
 ### 联机房间
 
-`--union-room` 会扮演中间的 NPC；主机约 10 秒后连接。一条连接只承载一次交换（`union_room.c:1744`）。`--board-type normal` 会在交换板上登记，`--union-room-chat` 配合 `--chat-message` / `--chat-file` 聊天，`--union-room-battle --battle-fight` 进行对战（两只 30 级或以下的非蛋宝可梦）。
+`--union-room` 会扮演中间的 NPC；主机约 10 s 后连接。一条连接只承载一次交换（`union_room.c:1744`）。`--board-type normal` 会在交换板上登记，`--union-room-chat` 配合 `--chat-message` / `--chat-file` 聊天，`--union-room-battle --battle-fight` 进行对战（两只 30 级或以下的非蛋宝可梦）。
 
 ```bash
 ./.venv/bin/python bin/frlg_trade_host.py --union-room --union-room-keepalive 120 PARTY1.pk3 PARTY2.pk3
@@ -88,7 +87,7 @@ python -m pokeldn --radio esp32:auto swsh-host --offer-file offer.pk8
 
 ## Let's Go！皮卡丘／Let's Go！伊布
 
-pokeldn 可以创建也可以加入。两者都会送出 232 字节的 PB7（`pokeldn.lgpe.pb7`；`--offer echo` 会返回主机的 PB7）；主机端的 `--first echo` 会回显主机的身份信息。主机端的 `--next-offer` 和加入方重复的 `--offer` 会排队后续交换；`--leave-after S` 会让加入方离开。
+pokeldn 可以创建也可以加入。两者都会送出 232 字节的 PB7（`pokeldn.lgpe.pb7`；`--offer echo` 会返回主机自身的 PB7）；主机端的 `--first echo` 会回显主机的身份消息。主机端的 `--next-offer` 和加入方重复的 `--offer` 会排队后续交换；`--leave-after S` 会让加入方离开。
 
 ```bash
 ./.venv/bin/python bin/lgpe_host.py --seconds 600 --player-name POKELDN \
@@ -102,7 +101,7 @@ pokeldn 可以创建也可以加入。两者都会送出 232 字节的 PB7（`po
 
 ## 剑／盾
 
-主机上：YY 通信 → 连接交换 → 本地通信，两条提示都按 A，然后在搜索界面等待。
+主机上：Y-Comm → 连接交换 → 本地通信，两条提示都按 A，然后在搜索界面等待。
 
 ```bash
 # join the console's session and trade: the console's own party snapshot is sent back, rewritten
@@ -193,10 +192,10 @@ POKELDN_RADIO=esp32:auto ./.venv/bin/python -u bin/za_host.py --keys prod.keys -
   --hold 450 --quiet-seat 25 --connect-timeout 6 --game --trade-offer offer.bin --offer-delay 4
 ```
 
-重复的 `--trade-offer` 会排队交换；在主机上按 B 可结束会话。`--offer-out FILE` 会保存主机送出的内容。模拟主机：`--ip-host --our-ip IP --comm-id ffffffffffffffff`（创建）或 `--ip-join --host-ip IP --our-ip IP --comm-id ffffffffffffffff`（加入）。送出文件为 354 字节（9 字节头、344 字节记录、1 个结尾字节）；`pokeldn.gen9.build` 可组装该记录。参见[传说 Z-A](za.md)。
+重复的 `--trade-offer` 会排队交换；在主机上按 B 可结束会话。`--offer-out FILE` 会保存主机提供的内容。模拟主机：`--ip-host --our-ip IP --comm-id ffffffffffffffff`（创建）或 `--ip-join --host-ip IP --our-ip IP --comm-id ffffffffffffffff`（加入）。送出文件为 354 字节（9 字节头、344 字节记录、1 个结尾字节）；`pokeldn.gen9.build` 可组装该记录。参见[传说 Z-A](za.md)。
 
 ## 诊断
 
-- `tools/ldn/ldn_scan.py` 列出可发现的 LDN 网络；`esp32_sniff.py` 把第二块开发板变成空中嗅探器，监听某个频道上某个 MAC 的流量。
+- `tools/ldn/ldn_scan.py` 列出可发现的 LDN 网络；`esp32_sniff.py` 让第二块开发板成为针对某一信道上某个 MAC 的空中嗅探器。
 - `POKELDN_ESP32_TRACE=FILE` 记录开发板的串口流量与计数器；每个入口上的 `--capture FILE` 会把协议轨迹写成 JSONL。
 - [主机实现](frlg_host.md)：组件布局、协议流程、时序、关闭流程。

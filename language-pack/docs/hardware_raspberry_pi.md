@@ -62,13 +62,11 @@ cd ~/pokeldn
 ./scripts/run_mystery_gift.sh
 ```
 
-预检是只读的。它会检查 Python 与随仓库附带的 LDN 包，加载 `config/host.toml` 以及可选的 `config/host.local.toml`，检查 TP-Link 的 USB id 与 `rtw88_8822bu`、AP 与监听模式支持、NetworkManager 排除项，以及密钥文件是否为 `0600` 模式。它会拒绝禁用 `skip_encryption` 或 `accept_decrypted_ccmp` 的 TP-Link 调用，通过 `run_mystery_gift.sh` 传入的参数也包括在内。它会自行添加 Debian 的 `sbin` 路径，因此在 shell 中和通过单行 SSH 命令执行时行为一致。
-
-`run_mystery_gift.sh` 会先运行一次预检，随后监管短时运行的 root 主机进程，每个进程带随机的 TID/SID，并在一次投递、一次失败尝试，或五分钟内没有 Switch 加入或 Pia/RFU 流量之后重启。按一次 Ctrl-C 即可停止。它总是传入 `--end-on-success`（在投递后的关闭之后再结束）和 `--idle-timeout 300`（在无 Switch 流量达到该秒数后结束），并自行掌控 `--id`，因此保存下来的 `--id` 无法复用旧身份。其余所有 `bin/frlg_mg_host.py` 选项都会原样转发；`--help` 和 `--print-effective-config` 既不需要预检也不需要 root。
+预检是只读的，可以通过 SSH 运行。启动器会检查设置，然后在每次尝试之后，或在五分钟内没有 Switch 流量之后重启礼物主机。按 Ctrl-C 即可停止它。无需 root 权限，即可使用 `--help` 或 `--print-effective-config` 查看选项。
 
 每次完成加入的尝试都会追加到被忽略的按日账本 `logs/mystery-gift-attempts-YYYY-MM-DD.csv`，其列包括 `attempt`、`received_result`（仅当发送了神秘卡片或印章时为 `true`）、`time`、`trainer_name`、`trainer_ot`（来自 Switch 的 LinkPlayer 区块的名字与五位训练家 ID，若尝试在此之前失败则为空）。`bin/frlg_mg_host.py --attempt-log-dir logs` 会写入同一份账本。
 
-活动控制项：`--gift`、`--flag-id`、`--verbose`、`--capture`、`--ot`、`--version`、`--id`。`--client-ready-idle-frames N` 是用于硬件测试的时序诊断项；其他情况下请勿设置。`--make-artifact` 会在 `artifacts/` 下写出确定性的 `.ram.lst` 清单（`--artifact-dir DIR` 可改变目标位置）：其中包含编译后的 RAM 脚本字节、反汇编指令、校验和、分支与消息目的地，以及投递阶段的摘要；`--no-make-artifact` 可在保存的命令中禁用它。
+活动控制项：`--gift`、`--flag-id`、`--capture`、`--ot`、`--version`、`--id`。`--client-ready-idle-frames N` 是用于硬件测试的时序诊断项；其他情况下请勿设置。`--make-artifact` 会在 `artifacts/` 下写出确定性的 `.ram.lst` 清单（`--artifact-dir DIR` 可改变目标位置）：其中包含编译后的 RAM 脚本字节、反汇编指令、校验和、分支与消息目的地，以及投递阶段的摘要；`--no-make-artifact` 可在保存的命令中禁用它。
 
 ```bash
 ./scripts/run_mystery_gift.sh --gift solrock-stamp --client-ready-idle-frames 45 \

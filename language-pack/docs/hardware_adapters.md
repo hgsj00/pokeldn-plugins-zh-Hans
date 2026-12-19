@@ -6,7 +6,7 @@ nav_order: 3
 
 # Wi-Fi 适配器
 
-Linux 主机可以以 root 身份直接驱动一块支持 AP 的 Wi-Fi 网卡，取代 [ESP32 射频](hardware_esp32.md)。该方案属于旧式做法。
+Linux 主机可以以 root 身份直接驱动一块支持 AP 的 Wi-Fi 网卡，取代 [ESP32 射频](hardware_esp32.md)。这条路径属于旧式方案。
 
 | 症状 | 原因 |
 |---|---|
@@ -14,24 +14,31 @@ Linux 主机可以以 root 身份直接驱动一块支持 AP 的 Wi-Fi 网卡，
 | 主机静默无输出 | 未设置 `accept_decrypted_ccmp` |
 | `dmesg` 中出现 `failed to get tx report from firmware` | 主机自身的拆除动作 |
 
-## 通过 ldnrs 使用 Windows USB Wi-Fi
+## 通过 ldnd 使用 Windows USB Wi-Fi
 
-Windows 可以通过 [ldnrs 0.0.3](https://github.com/unlimitedcoder2/ldnrs/releases/tag/0.0.3) 使用外置 USB Wi-Fi 适配器。请单独安装 ldnrs，完成其适配器向导，并让它的守护进程保持运行。在 pokeldn 中打开 **插件**，然后在 **射频** 下选择 **USB Wi-Fi（Windows，ldnrs）**。Switch 密钥仍来自 pokeldn 的设置。
+Windows 可以通过 unlimitedcoder2 的 [ldnd 0.0.5](https://gist.github.com/unlimitedcoder2/af2f09694563c6a6cd3d3e9ec45750bd) 使用外置 USB Wi-Fi 适配器加入和主持。ldnd 在 Linux 内核库中运行适配器的 Linux 驱动，并通过命名管道 `\\.\pipe\ldnd` 将该内核的套接字借给 pokeldn，因此随附的 LDN 库会像在 Linux 网卡上那样通过它扫描、加入和主持。Switch 密钥仍来自 pokeldn 的设置。
 
-ldnrs 向导会把适配器绑定到 WinUSB，并下载它所需的 Linux 驱动固件；在设备管理器中恢复原始驱动之前，该适配器不再提供 Windows Wi-Fi。兼容性取决于 ldnrs；下文 Linux 网卡的结果并不能说明 Windows 上的情况。
+在应用中打开 **插件**，然后在 **射频** 下选择 **USB Wi-Fi 适配器（Windows）**。它的卡片会引导你完成设置：
 
-在 PowerShell 中，先选择后端，再运行任意游戏惯用的启动器：
+1. 下载 ldnd.exe、[Zadig](https://zadig.akeo.ie/) 和一个 [linux-firmware](https://gitlab.com/kernel-firmware/linux-firmware/-/tags) 发行版。把 ldnd.exe 放入 pokeldn 数据文件夹的 `ldnd` 文件夹（`%APPDATA%\pokeldn\ldnd`；点击 **打开 ldnd 文件夹** 即可打开），并在那里解压 linux-firmware。更新永远不会改动该文件夹。放在其他任何位置也可以：改为在卡片上选择 ldnd.exe 和固件文件夹。
+2. 在 Zadig 中选择 **Options, List All Devices**，挑选适配器并用 WinUSB 执行 **Replace Driver**，然后重新插拔适配器。此后，在设备管理器中恢复其原始驱动之前，Windows 无法通过该适配器使用 Wi-Fi。
+3. 在卡片上选择适配器。pokeldn 会列出位于 WinUSB 上的 USB 设备，以及仍使用 Windows 驱动的网络适配器（并会标明）；也可以手动输入其 USB ID（`VID:PID`，与 Zadig 显示的一致）。
+
+开启 **会话需要时为我启动 ldnd.exe** 后，当管道尚未打开时，在会话上按开始会启动 `ldnd.exe --usb VID:PID --firmware DIR`，会话最多等待 30 秒，直到 ldnd 打开适配器。卡片上的 **启动 ldnd.exe** 会手动执行同样的操作，**显示其输出** 则显示 ldnd 打印的内容；该输出也会保存在 `logs\ldnd.log` 中，并写入正在运行的会话日志。ldnd.exe 会在会话之间保持运行，并随 pokeldn 一起结束。在 pokeldn 外部启动的 ldnd 会按原样使用。
+
+在 PowerShell 中，自行启动 ldnd，并在运行任意游戏惯用的启动器之前选择它：
 
 ```powershell
-$env:POKELDN_RADIO = 'ldnrs:'
+ldnd.exe --usb 0BDA:B812 --firmware linux-firmware-20260810
+$env:POKELDN_RADIO = 'ldnd:'
 python bin/swsh_gift_host.py --keys C:\Switch\prod.keys --species 25 --level 25
 ```
 
-空参数会选择本地管道 `\\.\pipe\ldnd`；冒号之后可以跟另一个管道名。守护进程通过该管道接收密钥。它掌控射频、LDN 关联与加密；pokeldn 则通过其现有的用户态 IPv4 栈承载以太网帧。扫描、加入、主持和广播更新都使用 [守护进程协议 7](https://github.com/unlimitedcoder2/ldnrs/blob/0.0.3/docs/daemon-protocol.md)。守护进程缺失、适配器未就绪或协议版本不同都会以错误告终。
+空参数会选择 `\\.\pipe\ldnd`；冒号之后可以跟另一个管道名（ldnd 的 `--socket`）。`POKELDN_LDND_WAIT` 表示一次运行等待管道出现的秒数。
 
-关联在守护进程中允许 70 秒，在启动器中至少 90 秒：上游的 [RTL8822BU 测量](https://github.com/unlimitedcoder2/ldnrs/blob/0.0.3/clients/python/ldnd/compat.py) 把两次驱动重配置各计为约 14.5 秒。游戏握手在关联之后开始。一个守护进程同一时间只承载一个会话。会话结束时 pokeldn 会关闭其原始通道与网络；它会让外部守护进程继续运行。抓包会保留游戏的 UDP 流量；ESP32 计数器与捆绑库的 Wi-Fi 管理钩子则不适用。
+该工具会复用或替换先前一次 ldnd 运行遗留的接口。主持遵循与 Linux 驱动相同的[主机模式](#host-modes)。在关联之前，USB 驱动可能需要大约 30 秒进行设置。
 
-离线测试会用 ldnrs 0.0.3 的 Python 客户端给出的向量比对扫描、加入与主持请求，并与脚本化的守护进程交换 UDP。Windows 适配器搭配零售版主机的情况尚未在此后端上测试。
+离线测试通过 ldnd 的线上格式驱动一个脚本化的 ldnd。Windows 适配器搭配零售版主机的情况尚未在此后端上测试。
 
 ## 已测试网卡
 
@@ -89,7 +96,7 @@ unmanaged-devices=interface-name:ldnclient;interface-name:ldn;interface-name:ldn
 
 ### 禁用驱动的 USB 3 模式切换
 
-`rtw88_usb` 默认为 `switch_usb_mode=Y`，这会在驱动加载后把适配器重新枚举为 USB 3 模式。直通该设备的虚拟机管理程序会看到一次断开，LDN 接口随之消失，主机在主持初期就崩溃（实测约 1 秒），且之前没有任何驱动错误：
+`rtw88_usb` 默认为 `switch_usb_mode=Y`，这会在驱动加载后把适配器重新枚举为 USB 3 模式。直通该设备的虚拟机管理程序会看到一次断开，LDN 接口随之消失，主机在主持初期就终止（实测约 1 秒），且之前没有任何驱动错误：
 
 ```text
 RuntimeError: 802.11 beacon injector stopped: [Errno 100] Network is down
@@ -103,7 +110,7 @@ options rtw88_usb switch_usb_mode=N
 options rtw88_core disable_lps_deep=Y
 ```
 
-之后重新插拔适配器：在断电之前它会一直停留在 USB 3 模式。此后它只会挂载一次，且为高速模式（开关开启时会枚举两次，先高速、后 SuperSpeed）：
+之后重新插拔适配器：在断电之前它会一直停留在 USB 3 模式。它随后只会枚举一次，且为高速模式（开关开启时会枚举两次，先高速、后 SuperSpeed）：
 
 ```bash
 cat /sys/bus/usb/devices/*/speed     # 480, not 5000
@@ -122,7 +129,7 @@ OSError: [Errno 16] Device or resource busy
 sudo ip link set wlxXXXXXXXXXXXX down
 ```
 
-若有终止脚本把基础接口重新启用，下一次启动就会以该错误失败。任何为了让内核 `iw scan` 而启用接口的操作，都必须在交接前再次将其关闭。
+若有终止脚本把基础接口重新启用，下一次启动就会以该错误失败。任何为了让内核 `iw scan` 而启用该接口的操作，都必须在交接前再次将其关闭。
 
 ### 验证
 

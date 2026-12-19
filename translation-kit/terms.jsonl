@@ -112,3 +112,4 @@
 {"key": "Static Encounter", "en": "Static Encounter", "zh_TW": "固定遭遇", "seed": "固定遭遇", "zh_Hans": "固定遭遇", "status": "reviewed", "notes": ""}
 {"key": "In-game Trade", "en": "In-game Trade", "zh_TW": "遊戲內交換", "seed": "游戏内交换", "zh_Hans": "游戏内交换", "status": "reviewed", "notes": ""}
 {"key": "Event Gift", "en": "Event Gift", "zh_TW": "配信禮物", "seed": "配信礼物", "zh_Hans": "配信礼物", "status": "reviewed", "notes": ""}
+{"key": "Latin American Spanish", "en": "Latin American Spanish", "zh_TW": "", "seed": "", "zh_Hans": "拉丁美洲西班牙语", "status": "reviewed", "notes": "new in zhTW 1.1.32"}
